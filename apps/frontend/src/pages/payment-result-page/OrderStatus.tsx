@@ -37,6 +37,11 @@ export function OrderStatus({ status }: OrderStatusProps) {
 		{ status: 'ready', label: 'Klar att hämtas', icon: PackageCheck },
 	] as const;
 
+	const activeStepIndex =
+		status === 'completed'
+			? ORDER_STEPS.length - 1
+			: ORDER_STEPS.findIndex((step) => step.status === status);
+
 	return (
 		<section
 			className='space-y-4 rounded border border-border-subtle p-5 text-left'
@@ -48,16 +53,46 @@ export function OrderStatus({ status }: OrderStatusProps) {
 			</h2>
 			<p className='text-sm'>{description}</p>
 
-			<ol className='flex justify-between gap-2'>
-				{ORDER_STEPS.map((step) => {
+			<ol className='flex justify-between'>
+				{ORDER_STEPS.map((step, index) => {
 					const Icon = step.icon;
+					const isActive = index === activeStepIndex;
+					const isCompleted = index < activeStepIndex || status === 'completed';
+					const circleColors = isCompleted
+						? 'bg-brand-primary text-bg-surface'
+						: isActive
+							? 'bg-interactive-primary text-text-primary'
+							: 'bg-bg-surface text-text-secondary';
 
 					return (
 						<li
 							key={step.status}
-							className='flex flex-1 flex-col items-center gap-2 text-center'>
-							<span className='flex size-11 items-center justify-center rounded-full border border-border-strong'>
-								<Icon size={24} aria-hidden='true' />
+							className='relative flex flex-1 flex-col items-center gap-2 text-center'>
+							{index < ORDER_STEPS.length - 1 && (
+								<span
+									aria-hidden='true'
+									className={`absolute left-1/2 top-5.5 h-1 w-full -translate-y-1/2 ${
+										index < activeStepIndex
+											? 'bg-brand-primary'
+											: 'bg-border-subtle'
+									}`}></span>
+							)}
+							<span
+								className={`relative z-10 flex size-11 items-center justify-center rounded-full border border-border-strong
+                                ${circleColors}`}>
+								{isCompleted ? (
+									<Check
+										size={24}
+										className='block shrink-0'
+										aria-hidden='true'
+									/>
+								) : (
+									<Icon
+										size={24}
+										className='block shrink-0'
+										aria-hidden='true'
+									/>
+								)}
 							</span>
 
 							<span className='text-xs'>{step.label}</span>
