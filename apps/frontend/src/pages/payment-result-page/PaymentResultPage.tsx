@@ -5,8 +5,9 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@app/button';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect } from 'react';
-import { OrderSummary } from './OrderSummary.tsx';
+import { OrderSummary } from './OrderSummary';
 import { usePaymentResult } from '../../core/orders/usePaymentResults';
+import { OrderStatus } from './OrderStatus';
 
 export function PaymentResultPage() {
 	const navigate = useNavigate();
@@ -97,6 +98,8 @@ export function PaymentResultPage() {
 											#{order.orderNumber}
 										</p>
 									</div>
+
+									<OrderStatus status={order.status} />
 
 									<OrderSummary order={order} />
 
