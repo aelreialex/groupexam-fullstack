@@ -4,43 +4,37 @@ import { Pamphlet } from '@app/pamphlet';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@app/button';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { confirmOrder } from '../../core/orders/orders.api';
-import type { ConfirmOrder, Order } from '@app/shared';
+import { useEffect } from 'react';
 import { OrderSummary } from './OrderSummary.tsx';
+import { usePaymentResult } from '../../core/orders/usePaymentResults';
 
 export function PaymentResultPage() {
 	const navigate = useNavigate();
-
 	const { orderId } = useParams();
 	const [searchParams] = useSearchParams();
-
 	const sessionId = searchParams.get('session_id');
 
-	const [order, setOrder] = useState<Order | null>(null);
-	const [isLoading, setIsLoading] = useState(true);
-	const [hasError, setHasError] = useState(false);
+	const {
+		mutate,
+		data: order,
+		isPending,
+		isIdle,
+		isError,
+	} = usePaymentResult();
 
-	async function handleConfirmOrder(orderId: string, sessionId: ConfirmOrder) {
-		try {
-			const response = await confirmOrder(orderId, sessionId);
-			setOrder(response);
-		} catch (error) {
-			console.error('Något gick fel:', error);
-			setHasError(true);
-		} finally {
-			setIsLoading(false);
-		}
-	}
+	const hasRequiredParams = Boolean(orderId && sessionId);
+
+	const isLoading = hasRequiredParams && (isIdle || isPending);
+	const hasError = !hasRequiredParams || isError;
 
 	useEffect(() => {
-		if (orderId && sessionId) {
-			handleConfirmOrder(orderId, { sessionId });
-		} else {
-			setHasError(true);
-			setIsLoading(false);
-		}
-	}, [orderId, sessionId]);
+		if (!orderId || !sessionId) return;
+
+		mutate({
+			orderId,
+			body: { sessionId },
+		});
+	}, [orderId, sessionId, mutate]);
 
 	const isSuccess = order?.paymentStatus === 'paid';
 	const StatusIcon = isSuccess ? Check : X;
