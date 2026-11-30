@@ -3,6 +3,6 @@ import * as aiController from "../controllers/ai.controller";
 
 const router = Router();
 
-router.post("/", aiController.chatWithAI);
+router.post("/", aiController.generateDish);
 
 export default router;
