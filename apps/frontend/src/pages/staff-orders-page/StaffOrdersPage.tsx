@@ -98,9 +98,17 @@ export function StaffOrdersPage() {
 
             {/* ORDER CARDS */}
             <div className="flex flex-col gap-4 p-4">
-              {pendingOrders.map((order) => (
-                <OrderCard order={order} key={order._id} onNextStatus={() =>  handleMoveOrder(order._id, "preparing")}/>
-              ))}
+              {pendingOrders.length > 0 ? (
+                pendingOrders.map((order) => (
+                  <OrderCard
+                    order={order}
+                    key={order._id}
+                    onNextStatus={() => handleMoveOrder(order._id, "preparing")}
+                  />
+                ))
+              ) : (
+                <p className="flex justify-center text-text-secondary">Inga beställningar</p>
+              )}
             </div>
           </div>
 
@@ -148,9 +156,17 @@ export function StaffOrdersPage() {
 
             {/* ORDER CARDS */}
             <div className="flex flex-col gap-4 p-4">
-              {preparingOrders.map((order) => (
-                <OrderCard order={order} key={order._id} onNextStatus={() => handleMoveOrder(order._id,  "ready")} />
-              ))}
+              {preparingOrders.length > 0 ? (
+                preparingOrders.map((order) => (
+                  <OrderCard
+                    order={order}
+                    key={order._id}
+                    onNextStatus={() => handleMoveOrder(order._id, "ready")}
+                  />
+                ))
+              ) : (
+                <p className="flex justify-center text-text-secondary">Inga beställningar som behöver tillagas</p>
+              )}
             </div>
           </div>
 
@@ -198,9 +214,17 @@ export function StaffOrdersPage() {
 
             {/* ORDER CARDS */}
             <div className="flex flex-col gap-4 p-4">
-              {readyOrders.map((order) => (
-                <OrderCard order={order} key={order._id} onNextStatus={() => handleMoveOrder(order._id,  "completed")} />
-              ))}
+              {readyOrders.length > 0 ? (
+                readyOrders.map((order) => (
+                  <OrderCard
+                    order={order}
+                    key={order._id}
+                    onNextStatus={() => handleMoveOrder(order._id, "completed")}
+                  />
+                ))
+              ) : (
+                <p className="flex justify-center text-text-secondary">Inga beställningar klara för hämtning</p>
+              )}
             </div>
           </div>
         </div>

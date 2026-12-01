@@ -25,7 +25,7 @@ export async function login(credentials: LoginCredentials): Promise<void> {
 
 export async function fetchOrders(): Promise<Order[]>{
 	console.log('test')
-	const response = await fetch(`${API_URL}/api/orders`, {
+	const response = await fetch(`${API_URL}/api/orders?paymentStatus=paid`, {
 	method: 'GET',
 	credentials: 'include',
 });
