@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@app/button';
 import type { Ingredient } from '@app/shared';
-import NisseFace from '../../assets/images/nisse-face.png';
+import { NissesLabIntro } from './NissesLabIntro';
 
 type NissesLabModalProps = {
 	isOpen: boolean;
@@ -54,20 +54,7 @@ export function NissesLabModal({
             border-2 border-border-strong
             bg-bg-surface p-6 text-text-primary
             backdrop:bg-black/50'>
-			<h2
-				id='nisses-lab-title'
-				className='font-alfa-slab-one text-3xl text-brand-primary'>
-				Nisses korvlabb
-			</h2>
-
-			<div className='my-6 flex items-center gap-5'>
-				<img
-					src={NisseFace}
-					alt=''
-					className='h-24 w-24 shrink-0 object-contain'
-				/>
-				<p className='font-kalam text-2xl'>Jag väljer. Du äter.</p>
-			</div>
+			<NissesLabIntro />
 
 			{isLoading ? (
 				<p role='status' className='my-6 font-kalam text-xl'>
