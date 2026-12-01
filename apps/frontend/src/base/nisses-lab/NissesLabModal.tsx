@@ -9,6 +9,7 @@ type NissesLabModalProps = {
 	dish: DishPreview;
 	isLoading?: boolean;
 	error?: string;
+	onRegenerate?: () => void;
 };
 
 export type DishPreview = {
@@ -26,6 +27,7 @@ export function NissesLabModal({
 	dish,
 	isLoading = false,
 	error,
+	onRegenerate,
 }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -102,8 +104,11 @@ export function NissesLabModal({
 			<div className='flex flex-col gap-3'>
 				<Button disabled>Lägg i kundkorg</Button>
 
-				<Button variant='secondary' disabled>
-					Slumpa om
+				<Button
+					variant='secondary'
+					onClick={onRegenerate}
+					disabled={isLoading || !onRegenerate}>
+					{error ? 'Försök igen' : 'Slumpa om'}
 				</Button>
 				<Button
 					variant='secondary'

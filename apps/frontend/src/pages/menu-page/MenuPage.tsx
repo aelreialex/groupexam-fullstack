@@ -44,6 +44,10 @@ export function MenuPage() {
 		}
 	}
 
+	function handleRegenerate() {
+		console.log('Nisse ska välja en ny korv.');
+	}
+
 	return (
 		<Section>
 			<div className='mb-6 space-y-3'>
@@ -103,6 +107,7 @@ export function MenuPage() {
 				isOpen={isLabOpen}
 				onClose={() => setIsLabOpen(false)}
 				dish={exampleDish}
+				onRegenerate={handleRegenerate}
 			/>
 		</Section>
 	);
