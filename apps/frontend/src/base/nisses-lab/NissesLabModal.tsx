@@ -7,6 +7,7 @@ type NissesLabModalProps = {
 	isOpen: boolean;
 	onClose: () => void;
 	dish: DishPreview;
+	isLoading?: boolean;
 };
 
 export type DishPreview = {
@@ -18,7 +19,12 @@ export type DishPreview = {
 	condiments: Pick<Ingredient, 'name'>[];
 };
 
-export function NissesLabModal({ isOpen, onClose, dish }: NissesLabModalProps) {
+export function NissesLabModal({
+	isOpen,
+	onClose,
+	dish,
+	isLoading = false,
+}: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	useEffect(() => {
@@ -59,29 +65,34 @@ export function NissesLabModal({ isOpen, onClose, dish }: NissesLabModalProps) {
 				<p className='font-kalam text-2xl'>Jag väljer. Du äter.</p>
 			</div>
 
-			<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
-				<h3 className='font-alfa-slab-one text-xl'>{dish.name}</h3>
-				<p>
-					{dish.ingredients.map((ingredient) => ingredient.name).join(', ')}
+			{isLoading ? (
+				<p role='status' className='my-6 font-kalam text-xl'>
+					Nisse funderar. Ha lite tålamod.
 				</p>
+			) : (
+				<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
+					<h3 className='font-alfa-slab-one text-xl'>{dish.name}</h3>
+					<p>
+						{dish.ingredients.map((ingredient) => ingredient.name).join(', ')}
+					</p>
 
-				<p>
-					{[...dish.extras, ...dish.condiments]
-						.map((ingredient) => ingredient.name)
-						.join(', ')}
-				</p>
+					<p>
+						{[...dish.extras, ...dish.condiments]
+							.map((ingredient) => ingredient.name)
+							.join(', ')}
+					</p>
 
-				<div className='flex items-center justify-between gap-4'>
-					<span>Pris</span>
+					<div className='flex items-center justify-between gap-4'>
+						<span>Pris</span>
 
-					<span className='font-alfa-slab-one text-2xl text-brand-primary'>
-						{dish.price} kr
-					</span>
+						<span className='font-alfa-slab-one text-2xl text-brand-primary'>
+							{dish.price} kr
+						</span>
+					</div>
+
+					<p className='font-kalam text-xl'>{dish.description}</p>
 				</div>
-
-				<p className='font-kalam text-xl'>{dish.description}</p>
-			</div>
-
+			)}
 			<div className='flex flex-col gap-3'>
 				<Button disabled>Lägg i kundkorg</Button>
 
