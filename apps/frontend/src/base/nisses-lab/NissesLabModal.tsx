@@ -1,22 +1,24 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@app/button';
+import type { Ingredient } from '@app/shared';
 import NisseFace from '../../assets/images/nisse-face.png';
 
 type NissesLabModalProps = {
 	isOpen: boolean;
 	onClose: () => void;
+	dish: DishPreview;
 };
 
-const exampleDish = {
-	name: 'Grillad korv med bröd',
-	description: 'Det här duger',
-	price: 62,
-	ingredients: [{ name: 'Grillkorv' }, { name: 'Korvbröd' }],
-	extras: [{ name: 'Rostad lök' }, { name: 'Bostongurka' }],
-	condiments: [{ name: 'Senap' }],
+export type DishPreview = {
+	name: string;
+	description: string;
+	price: number;
+	ingredients: Pick<Ingredient, 'name'>[];
+	extras: Pick<Ingredient, 'name'>[];
+	condiments: Pick<Ingredient, 'name'>[];
 };
 
-export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
+export function NissesLabModal({ isOpen, onClose, dish }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	useEffect(() => {
@@ -58,15 +60,13 @@ export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 			</div>
 
 			<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
-				<h3 className='font-alfa-slab-one text-xl'>{exampleDish.name}</h3>
+				<h3 className='font-alfa-slab-one text-xl'>{dish.name}</h3>
 				<p>
-					{exampleDish.ingredients
-						.map((ingredient) => ingredient.name)
-						.join(', ')}
+					{dish.ingredients.map((ingredient) => ingredient.name).join(', ')}
 				</p>
 
 				<p>
-					{[...exampleDish.extras, ...exampleDish.condiments]
+					{[...dish.extras, ...dish.condiments]
 						.map((ingredient) => ingredient.name)
 						.join(', ')}
 				</p>
@@ -75,11 +75,11 @@ export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 					<span>Pris</span>
 
 					<span className='font-alfa-slab-one text-2xl text-brand-primary'>
-						{exampleDish.price} kr
+						{dish.price} kr
 					</span>
 				</div>
 
-				<p className='font-kalam text-xl'>{exampleDish.description}</p>
+				<p className='font-kalam text-xl'>{dish.description}</p>
 			</div>
 
 			<div className='flex flex-col gap-3'>
