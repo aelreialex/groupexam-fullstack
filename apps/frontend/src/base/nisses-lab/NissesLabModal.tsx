@@ -8,7 +8,7 @@ import { NissesLabForm } from './NissesLabForm';
 type NissesLabModalProps = {
 	isOpen: boolean;
 	onClose: () => void;
-	dish: DishPreview;
+	dish: DishPreview | null;
 	isLoading?: boolean;
 	error?: string;
 	onRegenerate?: () => void;
@@ -69,9 +69,9 @@ export function NissesLabModal({
 				<p role='alert' className='my-6 text-brand-primary'>
 					{error}
 				</p>
-			) : (
+			) : dish ? (
 				<NissesLabDish dish={dish} />
-			)}
+			) : null}
 
 			<div className='flex flex-col gap-3'>
 				<Button disabled>Lägg i kundkorg</Button>

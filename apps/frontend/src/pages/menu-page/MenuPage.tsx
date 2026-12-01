@@ -3,7 +3,8 @@ import { useOutletContext } from 'react-router-dom';
 import { useCartStore } from '../../core/cart/cart.store';
 import { useState } from 'react';
 
-import { NissesLabModal, type DishPreview } from '@app/nisses-lab';
+import { useNissesLab } from '../../core/ai/useNissesLab';
+import { NissesLabModal } from '@app/nisses-lab';
 import { Button } from '@app/button';
 import { ProductCard } from '@app/product-card';
 import { ProductCardGrid } from '@app/product-card-grid';
@@ -13,19 +14,10 @@ import { SectionTitle } from '@app/section-title';
 import { DrinkRow } from '@app/drink-row';
 import NisseHead from '../../assets/images/nisse-face.png';
 
-const exampleDish: DishPreview = {
-	name: 'Grillad korv med bröd',
-	description: 'Det här duger',
-	price: 62,
-	ingredients: [{ name: 'Grillkorv' }, { name: 'Korvbröd' }],
-	extras: [{ name: 'Rostad lök' }, { name: 'Bostongurka' }],
-	condiments: [{ name: 'Senap' }],
-};
-
 export function MenuPage() {
 	const menu = useOutletContext<Menu | undefined>();
 	const [isLabOpen, setIsLabOpen] = useState(false);
-	const [isLabLoading, setIsLabLoading] = useState(false);
+	const { dish, isLoading, error, handleGenerate } = useNissesLab();
 
 	const items = useCartStore((state) => state.items);
 	const addItem = useCartStore((state) => state.addItem);
@@ -43,24 +35,6 @@ export function MenuPage() {
 		} else if (quantity > 0 && drink.inStock) {
 			addItem(drink);
 		}
-	}
-
-	async function handleRegenerate() {
-		if (isLabLoading) return;
-
-		setIsLabLoading(true);
-
-		try {
-			await new Promise<void>((resolve) => {
-				window.setTimeout(resolve, 1500);
-			});
-		} finally {
-			setIsLabLoading(false);
-		}
-	}
-
-	function handleGenerate(message: string) {
-		console.log('Önskemål till Nisse:', message);
 	}
 
 	return (
@@ -121,9 +95,9 @@ export function MenuPage() {
 			<NissesLabModal
 				isOpen={isLabOpen}
 				onClose={() => setIsLabOpen(false)}
-				dish={exampleDish}
-				onRegenerate={handleRegenerate}
-				isLoading={isLabLoading}
+				dish={dish}
+				isLoading={isLoading}
+				error={error}
 				onGenerate={handleGenerate}
 			/>
 		</Section>
