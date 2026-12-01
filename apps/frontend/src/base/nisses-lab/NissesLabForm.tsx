@@ -34,7 +34,7 @@ export function NissesLabForm({ isLoading, onGenerate }: NissesLabFormProps) {
 				rows={3}
 				placeholder='Till exempel: stark korv med rostad lök...'
 				className='
-            block w.full resize-y rounded-sm
+            block w-full resize-y rounded-sm
             border-2 border-border-strong
             bg-bg-surface p-3 text-text-primary
             focus-visible:outline-2
