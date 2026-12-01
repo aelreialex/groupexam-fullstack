@@ -8,6 +8,7 @@ type NissesLabModalProps = {
 	onClose: () => void;
 	dish: DishPreview;
 	isLoading?: boolean;
+	error?: string;
 };
 
 export type DishPreview = {
@@ -24,6 +25,7 @@ export function NissesLabModal({
 	onClose,
 	dish,
 	isLoading = false,
+	error,
 }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -68,6 +70,10 @@ export function NissesLabModal({
 			{isLoading ? (
 				<p role='status' className='my-6 font-kalam text-xl'>
 					Nisse funderar. Ha lite tålamod.
+				</p>
+			) : error ? (
+				<p role='alert' className='my-6 text-brand-primary'>
+					{error}
 				</p>
 			) : (
 				<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
