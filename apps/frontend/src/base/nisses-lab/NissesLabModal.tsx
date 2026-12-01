@@ -3,6 +3,7 @@ import { Button } from '@app/button';
 import type { Ingredient } from '@app/shared';
 import { NissesLabIntro } from './NissesLabIntro';
 import { NissesLabDish } from './NissesLabDish';
+import { NissesLabForm } from './NissesLabForm';
 
 type NissesLabModalProps = {
 	isOpen: boolean;
@@ -11,6 +12,7 @@ type NissesLabModalProps = {
 	isLoading?: boolean;
 	error?: string;
 	onRegenerate?: () => void;
+	onGenerate: (message: string) => void;
 };
 
 export type DishPreview = {
@@ -29,6 +31,7 @@ export function NissesLabModal({
 	isLoading = false,
 	error,
 	onRegenerate,
+	onGenerate,
 }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -56,6 +59,7 @@ export function NissesLabModal({
             bg-bg-surface p-6 text-text-primary
             backdrop:bg-black/50'>
 			<NissesLabIntro />
+			<NissesLabForm isLoading={isLoading} onGenerate={onGenerate} />
 
 			{isLoading ? (
 				<p role='status' className='my-6 font-kalam text-xl'>

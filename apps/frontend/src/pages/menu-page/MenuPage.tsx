@@ -59,6 +59,10 @@ export function MenuPage() {
 		}
 	}
 
+	function handleGenerate(message: string) {
+		console.log('Önskemål till Nisse:', message);
+	}
+
 	return (
 		<Section>
 			<div className='mb-6 space-y-3'>
@@ -120,6 +124,7 @@ export function MenuPage() {
 				dish={exampleDish}
 				onRegenerate={handleRegenerate}
 				isLoading={isLabLoading}
+				onGenerate={handleGenerate}
 			/>
 		</Section>
 	);
