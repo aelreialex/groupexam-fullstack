@@ -56,6 +56,21 @@
   --font-archivo: "Archivo", sans-serif;
   --font-kalam: "Kalam", cursive;
   --font-alfa-slab-one: "Alfa Slab One", cursive;
+
+    /* ========================================
+     ANIMATIONS
+   ======================================= */
+
+   --animate-gung: gung 3s ease-in-out infinite;
+
+  @keyframes gung {
+    0%, 100% {
+      transform: rotate(-1deg);
+    }
+    50% {
+      transform: rotate(1deg);
+    }
+  }
 }
 
 /* ========================================
