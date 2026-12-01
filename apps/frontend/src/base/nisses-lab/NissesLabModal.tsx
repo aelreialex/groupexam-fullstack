@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Button } from '@app/button';
 import type { Ingredient } from '@app/shared';
 import { NissesLabIntro } from './NissesLabIntro';
+import { NissesLabDish } from './NissesLabDish';
 
 type NissesLabModalProps = {
 	isOpen: boolean;
@@ -58,36 +59,16 @@ export function NissesLabModal({
 
 			{isLoading ? (
 				<p role='status' className='my-6 font-kalam text-xl'>
-					Nisse funderar. Ha lite tålamod.
+					Nisse funderar. Ha lite tålamod
 				</p>
 			) : error ? (
 				<p role='alert' className='my-6 text-brand-primary'>
 					{error}
 				</p>
 			) : (
-				<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
-					<h3 className='font-alfa-slab-one text-xl'>{dish.name}</h3>
-					<p>
-						{dish.ingredients.map((ingredient) => ingredient.name).join(', ')}
-					</p>
-
-					<p>
-						{[...dish.extras, ...dish.condiments]
-							.map((ingredient) => ingredient.name)
-							.join(', ')}
-					</p>
-
-					<div className='flex items-center justify-between gap-4'>
-						<span>Pris</span>
-
-						<span className='font-alfa-slab-one text-2xl text-brand-primary'>
-							{dish.price} kr
-						</span>
-					</div>
-
-					<p className='font-kalam text-xl'>{dish.description}</p>
-				</div>
+				<NissesLabDish dish={dish} />
 			)}
+
 			<div className='flex flex-col gap-3'>
 				<Button disabled>Lägg i kundkorg</Button>
 
