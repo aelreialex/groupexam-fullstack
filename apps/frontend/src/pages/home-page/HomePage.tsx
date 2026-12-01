@@ -33,7 +33,7 @@ export function HomePage() {
               flex w-full flex-col items-center gap-6
               lg:w-5/12 lg:items-start
             '>
-						<img className='w-full max-w-98.75' src={LogoLg} alt='Stor logga' />
+						<img className='w-full max-w-98.75 animate-gung' src={LogoLg} alt='Stor logga' />
 
 						<p className='max-w-lg leading-relaxed'>
 							Ett skjul mitt på torget. Rostig plåt, en grill som aldrig
