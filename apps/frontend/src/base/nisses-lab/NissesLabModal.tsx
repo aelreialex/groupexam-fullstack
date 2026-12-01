@@ -7,6 +7,15 @@ type NissesLabModalProps = {
 	onClose: () => void;
 };
 
+const exampleDish = {
+	name: 'Grillad korv med bröd',
+	description: 'Det här duger',
+	price: 62,
+	ingredients: [{ name: 'Grillkorv' }, { name: 'Korvbröd' }],
+	extras: [{ name: 'Rostad lök' }, { name: 'Bostongurka' }],
+	condiments: [{ name: 'Senap' }],
+};
+
 export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -49,18 +58,28 @@ export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 			</div>
 
 			<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
-				<h3 className='font-alfa-slab-one text-xl'>Grillad korv med bröd</h3>
-				<p>Rostad lök, bostongurka och senap.</p>
+				<h3 className='font-alfa-slab-one text-xl'>{exampleDish.name}</h3>
+				<p>
+					{exampleDish.ingredients
+						.map((ingredient) => ingredient.name)
+						.join(', ')}
+				</p>
+
+				<p>
+					{[...exampleDish.extras, ...exampleDish.condiments]
+						.map((ingredient) => ingredient.name)
+						.join(', ')}
+				</p>
 
 				<div className='flex items-center justify-between gap-4'>
 					<span>Pris</span>
 
 					<span className='font-alfa-slab-one text-2xl text-brand-primary'>
-						62 kr
+						{exampleDish.price} kr
 					</span>
 				</div>
 
-				<p className='font-kalam text-xl'>Det här duger.</p>
+				<p className='font-kalam text-xl'>{exampleDish.description}</p>
 			</div>
 
 			<div className='flex flex-col gap-3'>
