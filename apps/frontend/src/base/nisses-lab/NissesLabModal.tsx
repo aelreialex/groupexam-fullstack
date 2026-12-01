@@ -52,10 +52,8 @@ export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 				<h3 className='font-alfa-slab-one text-xl'>Grillad korv med bröd</h3>
 				<p>Rostad lök, bostongurka och senap.</p>
 
-				<p>Till det: en Pucko.</p>
-
 				<div className='flex items-center justify-between gap-4'>
-					<span>Hela menyn</span>
+					<span>Pris</span>
 
 					<span className='font-alfa-slab-one text-2xl text-brand-primary'>
 						62 kr
