@@ -25,6 +25,7 @@ const exampleDish: DishPreview = {
 export function MenuPage() {
 	const menu = useOutletContext<Menu | undefined>();
 	const [isLabOpen, setIsLabOpen] = useState(false);
+	const [isLabLoading, setIsLabLoading] = useState(false);
 
 	const items = useCartStore((state) => state.items);
 	const addItem = useCartStore((state) => state.addItem);
@@ -44,8 +45,18 @@ export function MenuPage() {
 		}
 	}
 
-	function handleRegenerate() {
-		console.log('Nisse ska välja en ny korv.');
+	async function handleRegenerate() {
+		if (isLabLoading) return;
+
+		setIsLabLoading(true);
+
+		try {
+			await new Promise<void>((resolve) => {
+				window.setTimeout(resolve, 1500);
+			});
+		} finally {
+			setIsLabLoading(false);
+		}
 	}
 
 	return (
@@ -108,6 +119,7 @@ export function MenuPage() {
 				onClose={() => setIsLabOpen(false)}
 				dish={exampleDish}
 				onRegenerate={handleRegenerate}
+				isLoading={isLabLoading}
 			/>
 		</Section>
 	);
