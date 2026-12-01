@@ -9,6 +9,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 // Kolla emptystate
 
 export function StaffOrdersPage() {
+
+  function todaysDay(date = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { weekday: "long" }).format(date);
+  }
+
+  const dag = todaysDay() + " • Lunchservering ";
+
   const queryClient = useQueryClient();
 
   const { data: allOrders = [], isPending, isError } = useQuery({
@@ -42,7 +49,7 @@ export function StaffOrdersPage() {
   return (
     <>
       <Section>
-        <SectionTitle eyebrow="Tisdag • Lunchservering " as="h1">
+        <SectionTitle eyebrow={dag} as="h1">
           Inkommande beställningar
         </SectionTitle>
 
