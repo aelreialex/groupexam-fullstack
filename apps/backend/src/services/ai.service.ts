@@ -10,7 +10,9 @@ import z from "zod";
 
 export const generateDish = async (
   message: string,
-): Promise<ValidatedGeneratedDish> => {
+): Promise<
+  ValidatedGeneratedDish | { canFulfill: false; explanation: string }
+> => {
   // Hämta alla ingredienser från db
   const allIngredients = await menuService.getIngredients();
 
@@ -23,7 +25,7 @@ export const generateDish = async (
     ${message}
   `;
 
-  // Hela kontexten + config för output skickas till LLM
+  // Kontext + config för structured output skickas till LLM
   const response = await groq.chat.completions.create({
     model: AI_MODEL,
     messages: [
@@ -50,17 +52,19 @@ export const generateDish = async (
   // Validera svar mot schema
   const generatedDish = generatedDishSchema.parse(JSON.parse(content));
 
+  if (!generatedDish.canFulfill) {
+    return {
+      canFulfill: false,
+      explanation: generatedDish.explanation,
+    };
+  }
+
   // Hämta "hela" ingredienser utifrån genererad maträtt
   // och konvertera ObjectId till strängar
   const ingredientsInDish = await menuService.getIngredientsById(generatedDish);
   const ingredientsInDishConverted = ingredientsInDish.map((ingredient) => ({
+    ...ingredient,
     _id: ingredient._id.toString(),
-    name: ingredient.name,
-    role: ingredient.role,
-    price: ingredient.price,
-    allergens: ingredient.allergens,
-    isCustomizable: ingredient.isCustomizable,
-    inStock: ingredient.inStock,
   }));
 
   const ingredients = ingredientsInDishConverted.filter(
@@ -76,14 +80,6 @@ export const generateDish = async (
   const condiments = ingredientsInDishConverted.filter(
     (i) => i.role === "condiment",
   );
-
-  console.log({
-    roles: ingredientsInDishConverted.map((i) => i.role),
-    base: ingredientsBase.length,
-    sausage: ingredientsSausage.length,
-    extras: extras.length,
-    condiments: condiments.length,
-  });
 
   // Validera så antalet ingredienser följer regler
   if (

@@ -8,14 +8,22 @@ import {
 
 export const generateDish = async (
   req: Request<{}, {}, GenerateDishRequest>,
-  res: Response<ApiResponse<ValidatedGeneratedDish>>,
+  res: Response<
+    ApiResponse<
+      ValidatedGeneratedDish | { canFulfill: false; explanation: string }
+    >
+  >,
   _next: NextFunction,
 ) => {
   const generatedDish = await aiService.generateDish(req.body.message);
 
+  const canFulfill = !("canFulfill" in generatedDish);
+
   return res.json({
     success: true,
-    message: "Lyckades att generera maträtt",
+    message: canFulfill
+      ? "Lyckades att generera maträtt"
+      : "Kunde inte uppfylla kundens önskemål",
     data: generatedDish,
   });
 };

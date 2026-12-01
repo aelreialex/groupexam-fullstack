@@ -24,10 +24,10 @@ export const getMenu = async (): Promise<Menu> => {
 };
 
 export const getIngredients = async (): Promise<Ingredient[]> => {
-  const result: Ingredient[] = await IngredientModel.find({
+  const result = await IngredientModel.find({
     isCustomizable: true,
     inStock: true,
-  });
+  }).lean<Ingredient[]>();
 
   return result;
 };
@@ -41,14 +41,18 @@ export const getIngredientsById = async (
     ...generatedDish.condiments,
   ];
 
-  const result: Ingredient[] = await IngredientModel.find({
+  const result = await IngredientModel.find({
     _id: {
       $in: ids,
     },
-  });
+    isCustomizable: true,
+    inStock: true,
+  }).lean<Ingredient[]>();
 
+  // Kollar så att alla ingredienser som skickades med i generatedDish faktiskt finns i db
+  // Kollar även för att inga dubbletter skickades med i generatedDish
   if (result.length !== ids.length) {
-    throw new Error("Några ingredienser kunde inte hittas");
+    throw new Error("Felaktigt antal ingredienser hämtades från databasen");
   }
 
   return result;

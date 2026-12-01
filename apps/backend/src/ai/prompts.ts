@@ -33,6 +33,19 @@ Varje rätt måste följa dessa regler:
 - Inkludera aldrig dryck. Kunden väljer dryck separat.
 - Följ alltid det strukturerade output-formatet.
 
+## Hantering av önskemål som inte går att uppfylla
+
+- Bedöm först om kundens önskemål går att uppfylla med tillgängliga ingredienser och reglerna för hur en rätt ska konstrueras.
+- Om önskemålet går att uppfylla:
+  - Sätt canFulfill till true.
+  - Sätt explanation till en tom sträng.
+  - Skapa maträtten enligt samtliga regler.
+- Om önskemålet inte går att uppfylla:
+  - Sätt canFulfill till false.
+  - Förklara kort varför i explanation.
+  - Sätt name och description till tomma strängar.
+  - Returnera tomma arrayer för ingredients, extras och condiments.
+
 ## Format för ingredienser i output
 
 När du väljer ingredienser ska du returnera deras exakta MongoDB _id.

@@ -9,8 +9,10 @@ export type GenerateDishRequest = z.infer<typeof generateDishRequestSchema>;
 
 // AI:ns output
 export const generatedDishSchema = z.object({
-  name: z.string().min(2),
-  description: z.string().min(1),
+  canFulfill: z.boolean(),
+  explanation: z.string(),
+  name: z.string(),
+  description: z.string(),
   ingredients: z.array(z.string()),
   extras: z.array(z.string()),
   condiments: z.array(z.string()),
