@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@app/button';
+import NisseFace from '../../assets/images/nisse-face.png';
 
 type NissesLabModalProps = {
 	isOpen: boolean;
@@ -38,7 +39,31 @@ export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 				Nisses korvlabb
 			</h2>
 
-			<p className='my-6 font-kalam text-xl'>Jag väljer. Du äter.</p>
+			<div className='my-6 flex items-center gap-5'>
+				<img
+					src={NisseFace}
+					alt=''
+					className='h-24 w-24 shrink-0 object-contain'
+				/>
+				<p className='font-kalam text-2xl'>Jag väljer. Du äter.</p>
+			</div>
+
+			<div className='mb-6 space-y-4 border-y border-dashed border-border-subtle py-5'>
+				<h3 className='font-alfa-slab-one text-xl'>Grillad korv med bröd</h3>
+				<p>Rostad lök, bostongurka och senap.</p>
+
+				<p>Till det: en Pucko.</p>
+
+				<div className='flex items-center justify-between gap-4'>
+					<span>Hela menyn</span>
+
+					<span className='font-alfa-slab-one text-2xl text-brand-primary'>
+						62 kr
+					</span>
+				</div>
+
+				<p className='font-kalam text-xl'>Det här duger.</p>
+			</div>
 
 			<Button variant='secondary' onClick={onClose}>
 				Stäng
