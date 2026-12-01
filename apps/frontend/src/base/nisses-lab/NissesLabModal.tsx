@@ -65,9 +65,23 @@ export function NissesLabModal({ isOpen, onClose }: NissesLabModalProps) {
 				<p className='font-kalam text-xl'>Det här duger.</p>
 			</div>
 
-			<Button variant='secondary' onClick={onClose}>
-				Stäng
-			</Button>
+			<div className='flex flex-col gap-3'>
+				<Button disabled>Lägg i kundkorg</Button>
+
+				<Button variant='secondary' disabled>
+					Slumpa om
+				</Button>
+				<Button
+					variant='secondary'
+					onClick={onClose}
+					className='
+                cursor-pointer self-center px-3 py-2 underline
+                focus-visible:outline-2
+                focus-visible:outline-offset-4
+                focus-visible:outline-border-strong'>
+					Stäng
+				</Button>
+			</div>
 		</dialog>
 	);
 }
