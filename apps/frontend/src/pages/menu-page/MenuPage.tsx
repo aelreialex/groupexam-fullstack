@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import { useCartStore } from '../../core/cart/cart.store';
 import { useState } from 'react';
 
+import { NissesLabModal } from '@app/nisses-lab';
 import { Button } from '@app/button';
 import { ProductCard } from '@app/product-card';
 import { ProductCardGrid } from '@app/product-card-grid';
@@ -89,6 +90,7 @@ export function MenuPage() {
 					))}
 				</Pamphlet>
 			</div>
+			<NissesLabModal isOpen={isLabOpen} onClose={() => setIsLabOpen(false)} />
 		</Section>
 	);
 }
