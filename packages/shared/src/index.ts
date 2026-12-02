@@ -6,3 +6,4 @@ export * from "./menu";
 export * from "./utility";
 export * from "./order";
 export * from "./socket";
+export * from "./generated-dish";
