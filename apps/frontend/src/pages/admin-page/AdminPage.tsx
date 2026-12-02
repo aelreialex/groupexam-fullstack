@@ -1,14 +1,31 @@
 import { Section } from '@app/section';
+import { Pamphlet } from '@app/pamphlet';
+import { Button } from '@app/button';
 
 export function AdminPage() {
 	return (
 		<Section>
-			<h1 className='font-alfa-slab-one text-4xl text-brand-primary'>
-				Administration
-			</h1>
-			<p className='mt-3 text-text-secondary'>
-				Här håller du koll på korvmojen.
-			</p>
+			<div className='mb-8 space-y-3'>
+				<p className='text-sm font-bold uppercase tracking-wide text-brand-primary'>
+					Administration
+				</p>
+				<h1 className='font-alfa-slab-one text-4xl text-brand-primary md:text-5xl'>
+					Välkommen, Nisse!
+				</h1>
+
+				<p className='text-text-secondary'>Här håller du koll på korvmojen.</p>
+			</div>
+
+			<div className='grid.items-start.gap-6.lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+				<Pamphlet
+					title='Personal'
+					variant='order'
+					headerAside={<Button disabled>+ Lägg till personal</Button>}>
+					<p className='text-sm text-text-secondary'>
+						Personallistan är ännu inte ansluten.
+					</p>
+				</Pamphlet>
+			</div>
 		</Section>
 	);
 }
