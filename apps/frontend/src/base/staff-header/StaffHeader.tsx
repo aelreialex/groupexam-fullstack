@@ -1,10 +1,15 @@
 import logo from '../../assets/images/Logo.svg';
+import { Link } from 'react-router-dom';
 
 type StaffHeaderProps = {
 	showUserInfo?: boolean;
+	showCustomerLink?: boolean;
 };
 
-export function StaffHeader({ showUserInfo = false }: StaffHeaderProps) {
+export function StaffHeader({
+	showUserInfo = false,
+	showCustomerLink = false,
+}: StaffHeaderProps) {
 	return (
 		<header className='sticky top-0 z-30 w-full border-b border-border-strong bg-bg-staff-header'>
 			<div
@@ -25,6 +30,14 @@ export function StaffHeader({ showUserInfo = false }: StaffHeaderProps) {
 						</p>
 					</div>
 				</div>
+
+				{showCustomerLink && (
+					<Link
+						to='/'
+						className='inline-flex shrink-0 items-center justify-center rounded-sm border-2 border-border-strong bg-interactive-primary px-4 py-2 text-sm font-bold text-text-primary shadow-[3px_3px_0_var(--color-border-strong)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border-strong'>
+						Visa kundsidan
+					</Link>
+				)}
 
 				{showUserInfo && (
 					<div
