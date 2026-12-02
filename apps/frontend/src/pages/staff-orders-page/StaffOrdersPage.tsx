@@ -1,7 +1,7 @@
 import { Section } from "@app/section";
 import { SectionTitle } from "@app/section-title";
 import { OrderCard } from "./OrderCard";
-import { changeOrderStatus, fetchOrders } from "../../core/auth/auth.api";
+import { changeOrderStatus, fetchOrders } from "../../core/orders/orders.api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { io } from 'socket.io-client'
