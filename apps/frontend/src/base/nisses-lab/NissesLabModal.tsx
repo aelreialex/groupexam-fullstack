@@ -13,6 +13,7 @@ type NissesLabModalProps = {
 	error?: string;
 	onRegenerate?: () => void;
 	onGenerate: (message: string) => void;
+	onAddToCart?: () => void;
 };
 
 export type DishPreview = {
@@ -32,6 +33,7 @@ export function NissesLabModal({
 	error,
 	onRegenerate,
 	onGenerate,
+	onAddToCart,
 }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -74,7 +76,11 @@ export function NissesLabModal({
 			) : null}
 
 			<div className='flex flex-col gap-3'>
-				<Button disabled>Lägg i kundkorg</Button>
+				<Button
+					onClick={onAddToCart}
+					disabled={isLoading || !dish || !onAddToCart}>
+					Lägg i kundkorg
+				</Button>
 
 				<Button
 					variant='secondary'
