@@ -57,14 +57,24 @@ export function getSelectionKey(
 	]);
 }
 
-export function createOrderBody(items: CartItem[]): CreateOrder {
+export function createOrderBody(
+	items: (CartItem | CustomCartItem)[],
+): CreateOrder {
 	return {
-		cart: items.map((item) => ({
-			type: 'product',
-			productId: item.product._id,
-			quantity: item.quantity,
-			extras: item.selectedExtras.map((extra) => extra._id),
-			condiments: item.selectedCondiments.map((condiment) => condiment._id),
-		})),
+		cart: items.map((item) => {
+			if ('dish' in item) {
+				throw new Error(
+					'AI-rätter kan inte beställas ännu. Ta bort AI-rätten för att fortsätta till betalningen.',
+				);
+			}
+
+			return {
+				type: 'product',
+				productId: item.product._id,
+				quantity: item.quantity,
+				extras: item.selectedExtras.map((extra) => extra._id),
+				condiments: item.selectedCondiments.map((condiment) => condiment._id),
+			};
+		}),
 	};
 }
