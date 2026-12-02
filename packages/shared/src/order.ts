@@ -64,6 +64,8 @@ export const createOrderSchema = z.object({
 });
 
 export type CreateOrder = z.infer<typeof createOrderSchema>;
+export type OrderItem = z.infer<typeof orderItemSchema>;
+export type CustomOrderItem = z.infer<typeof customOrderItemSchema>;
 
 // snapshot of data at the time of purchase
 
