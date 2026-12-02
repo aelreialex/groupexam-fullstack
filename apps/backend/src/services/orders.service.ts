@@ -12,6 +12,7 @@ import createError from "http-errors";
 import Stripe from "stripe";
 import { Types } from "mongoose";
 import OrderModel from "../models/order.model";
+import { getIO, getStaffRoom } from "../socket";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -310,7 +311,11 @@ export const confirmOrder = async (
 
 	await order.save();
 
-	return formatOrder(order);
+	const formattedOrder = formatOrder(order);
+
+	getStaffRoom().emit("order:new", formattedOrder);
+
+	return formattedOrder;
 };
 
 export const changeOrderStatus = async (
@@ -327,7 +332,17 @@ export const changeOrderStatus = async (
 
 	await order.save();
 
-	return formatOrder(order);
+	const formattedOrder = formatOrder(order);
+
+	getStaffRoom().emit("order:updated", formattedOrder);
+
+	getIO().to(`order-${formattedOrder._id}`).emit("order:status", {
+		orderId: formattedOrder._id,
+		orderNumber: formattedOrder.orderNumber,
+		status: formattedOrder.status,
+	});
+
+	return formattedOrder;
 };
 
 type OrderDocument = InstanceType<typeof OrderModel>;
