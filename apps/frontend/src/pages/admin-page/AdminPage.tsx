@@ -1,8 +1,10 @@
 import { Section } from '@app/section';
 import { Pamphlet } from '@app/pamphlet';
 import { Button } from '@app/button';
+import { useState } from 'react';
 
 export function AdminPage() {
+	const [isAddingStaff, setIsAddingStaff] = useState(false);
 	return (
 		<Section>
 			<div className='mb-8 space-y-3'>
@@ -35,7 +37,25 @@ export function AdminPage() {
 				<Pamphlet
 					title='Personal'
 					variant='order'
-					headerAside={<Button disabled>+ Lägg till personal</Button>}>
+					headerAside={
+						<Button
+							onClick={() => setIsAddingStaff((isOpen) => !isOpen)}
+							aria-expanded={isAddingStaff}
+							aria-controls='add-staff-form'>
+							{isAddingStaff ? 'Avbryt' : '+ Lägg till personal'}
+						</Button>
+					}>
+					{isAddingStaff && (
+						<div
+							id='add-staff-form'
+							className='mb-6 border-b border-border-subtle pb-6'>
+							<h2 className='text-lg fontbold'>Skapa personalkonto</h2>
+							<p className='mt-2 text-sm text-text-secondary'>
+								Ge en ny medarbetare en egen inloggning.
+							</p>
+						</div>
+					)}
+
 					<p className='text-sm text-text-secondary'>
 						Personallistan är ännu inte ansluten.
 					</p>
