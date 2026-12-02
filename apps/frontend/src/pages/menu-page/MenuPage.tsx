@@ -25,11 +25,16 @@ export function MenuPage() {
 	const changeQuantity = useCartStore((state) => state.changeQuantity);
 
 	function getDrinkQuantity(productId: string) {
-		return items.find((item) => item.product._id === productId)?.quantity ?? 0;
+		return (
+			items.find((item) => 'product' in item && item.product._id === productId)
+				?.quantity ?? 0
+		);
 	}
 
 	function handleDrinkQuantityChange(drink: Product, quantity: number) {
-		const item = items.find((item) => item.product._id === drink._id);
+		const item = items.find(
+			(item) => 'product' in item && item.product._id === drink._id,
+		);
 
 		if (item) {
 			changeQuantity(item.id, quantity);
