@@ -48,6 +48,7 @@ export const useCartStore = create<CartState>()(
 					// Kontrollera om samma produkt med samma tillbehör redan finns i varukorgen.
 					const existingItem = state.items.find(
 						(item) =>
+							'product' in item &&
 							getSelectionKey(
 								item.product._id,
 								item.selectedExtras,
@@ -64,7 +65,7 @@ export const useCartStore = create<CartState>()(
 											...item,
 											// Begränsa antalet till 5 för drycker och 10 för övriga produkter.
 											quantity: Math.min(
-												item.product.category === 'drink'
+												'product' in item && item.product.category === 'drink'
 													? MAX_DRINK_QUANTITY
 													: MAX_MEAL_QUANTITY,
 												item.quantity + 1,
@@ -93,7 +94,7 @@ export const useCartStore = create<CartState>()(
 
 								// Bestäm maxgräns: 5 för drycker och 10 för övriga produkter.
 								const max =
-									item.product.category === 'drink'
+									'product' in item && item.product.category === 'drink'
 										? MAX_DRINK_QUANTITY
 										: MAX_MEAL_QUANTITY;
 
@@ -112,7 +113,7 @@ export const useCartStore = create<CartState>()(
 			updateItemOptions: (id, selectedExtras, selectedCondiments) => {
 				set((state) => ({
 					items: state.items.map((item) =>
-						item.id === id
+						item.id === id && 'product' in item
 							? { ...item, selectedExtras, selectedCondiments }
 							: item,
 					),
