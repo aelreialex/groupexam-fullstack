@@ -1,1 +1,1 @@
-export { login } from './auth.api';
+export { login, registerUser } from './auth.api';

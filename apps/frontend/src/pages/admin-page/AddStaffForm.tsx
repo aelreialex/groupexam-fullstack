@@ -43,6 +43,21 @@ export function AddStaffForm() {
 				<p id='staff-password-help' className='text-sm text-text-secondary'>
 					Minst sex tecken och inga blanksteg.
 				</p>
+
+				<div className='space-y-2'>
+					<label htmlFor='staff-role' className='block font-bold'>
+						Behörighet
+					</label>
+
+					<select
+						id='staff-role'
+						name='role'
+						defaultValue='staff'
+						className='w-full rounded-sm border-2 border-border-strong bg-bg-surface px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border-strong'>
+						<option value='staff'>Personal</option>
+						<option value='admin'>Admin</option>
+					</select>
+				</div>
 			</div>
 		</div>
 	);
