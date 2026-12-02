@@ -5,3 +5,4 @@ export * from "./user";
 export * from "./menu";
 export * from "./utility";
 export * from "./order";
+export * from "./socket";
