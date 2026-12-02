@@ -16,6 +16,21 @@ export function AdminPage() {
 				<p className='text-text-secondary'>Här håller du koll på korvmojen.</p>
 			</div>
 
+			<div className='mb-6'>
+				<Pamphlet title='Försäljning'>
+					<div className='space-y-3'>
+						<p className='text-xs font-bold uppercase tracking-wide text-brand-primary'>
+							Planerad funktion
+						</p>
+
+						<p className='text-sm text-text-secondary'>
+							Överblick över försäljning oh betalda betsällningar för en vald
+							period.
+						</p>
+					</div>
+				</Pamphlet>
+			</div>
+
 			<div className='grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
 				<Pamphlet
 					title='Personal'
