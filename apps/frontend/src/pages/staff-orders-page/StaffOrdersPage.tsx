@@ -3,12 +3,17 @@ import { SectionTitle } from "@app/section-title";
 import { OrderCard } from "./OrderCard";
 import { changeOrderStatus, fetchOrders } from "../../core/auth/auth.api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { io } from 'socket.io-client'
 // Hämta riktigt data
   // const test = await orders();
   // console.log(test)
 // Kolla emptystate
 
 export function StaffOrdersPage() {
+
+
+  const apiUrl = import.meta.env.VITE_API_URL
 
   function todaysDay(date = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { weekday: "long" }).format(date);
@@ -36,15 +41,29 @@ export function StaffOrdersPage() {
     statusMutation.mutate({ id: orderId, nextStatus });
   };
 
+  useEffect(() => {
+    console.log('useEffect is on!')
+    const socket = io(`${apiUrl}/staff`, {
+      withCredentials: true
+    })
+
+    console.log(socket);
+
+    socket.on('order:new', () => {
+      console.log('We are active order:new is on!')
+      queryClient.invalidateQueries({ queryKey: ['orders'] })
+    })
+  }, [])
+
   if (isPending) return <p>Laddar beställningar...</p>;
   if (isError) return <p>Något gick fel vid hämtning.</p>;
 
 
-  const paidOrders = allOrders.filter((o) => o.paymentStatus === 'paid')
+  // const paidOrders = allOrders.filter((o) => o.paymentStatus === 'paid') behövs ej hämtar bara paid på api anropet
       
-  const pendingOrders = paidOrders.filter((o) => o.status === 'pending');
-  const preparingOrders = paidOrders.filter((o) => o.status === 'preparing');
-  const readyOrders = paidOrders.filter((o) => o.status === 'ready');
+  const pendingOrders = allOrders.filter((o) => o.status === 'pending');
+  const preparingOrders = allOrders.filter((o) => o.status === 'preparing');
+  const readyOrders = allOrders.filter((o) => o.status === 'ready');
 
   return (
     <>
