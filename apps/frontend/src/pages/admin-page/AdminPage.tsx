@@ -16,7 +16,7 @@ export function AdminPage() {
 				<p className='text-text-secondary'>Här håller du koll på korvmojen.</p>
 			</div>
 
-			<div className='grid.items-start.gap-6.lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+			<div className='grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
 				<Pamphlet
 					title='Personal'
 					variant='order'
@@ -25,6 +25,33 @@ export function AdminPage() {
 						Personallistan är ännu inte ansluten.
 					</p>
 				</Pamphlet>
+				<div className='space-y-6'>
+					<Pamphlet title='Lager'>
+						<div className='space-y-3'>
+							<p className='text-xs font-bold uppercase tracking-wide text-brand-primary'>
+								Planerad funktion
+							</p>
+
+							<p className='text-sm text-text-secondary'>
+								Överblick över produkter och ingredienser som finns i lager
+								eller är slut.
+							</p>
+						</div>
+					</Pamphlet>
+
+					<Pamphlet title='Meny & dagens lunch'>
+						<div className='space-y-3'>
+							<p className='text-xs font-bold uppercase tracking-wide text-brand-primary'>
+								Planerad funktion
+							</p>
+
+							<p className='text-sm text-text-secondary'>
+								Hantera produkter, bilder, ordning och vilka rätter som visas
+								som dagens lunch.
+							</p>
+						</div>
+					</Pamphlet>
+				</div>
 			</div>
 		</Section>
 	);
