@@ -1,6 +1,7 @@
 import { Section } from '@app/section';
 import { Pamphlet } from '@app/pamphlet';
 import { Button } from '@app/button';
+import { AddStaffForm } from './AddStaffForm';
 import { useState } from 'react';
 
 export function AdminPage() {
@@ -53,6 +54,7 @@ export function AdminPage() {
 							<p className='mt-2 text-sm text-text-secondary'>
 								Ge en ny medarbetare en egen inloggning.
 							</p>
+							<AddStaffForm />
 						</div>
 					)}
 
