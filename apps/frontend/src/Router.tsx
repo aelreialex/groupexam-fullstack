@@ -9,48 +9,53 @@ import { CheckoutPage } from '@app/checkout-page';
 import { PaymentResultPage } from '@app/payment-result-page';
 import { StaffPage } from '@app/staff-page';
 import { StaffOrdersPage } from '@app/staff-orders-page';
+import { AdminPage } from '@app/admin-page';
 
 const router = createBrowserRouter([
-	  {
-    path: '/',
-    element: <CustomerLayout />,
-    children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: '/menu',
-        element: <MenuPage />,
-      },
-      {
-        path: '/checkout',
-        element: <CheckoutPage />,
-      },
-      {
-        path: '/order/:orderId',
-        element: <PaymentResultPage />,
-      },
-      // {
-      //   path: "/checkout/cancel",
-      //   element: <PaymentResultPage />,
-      // },
-    ],
-  },
-  {
-    path: '/staff',
-    element: <StaffLayout />,
-    children: [
-      {
-        index: true,
-        element: <StaffPage />,
-      },
-      {
-        path: 'orders',
-        element: <StaffOrdersPage />,
-      },
-    ],
-  },
+	{
+		path: '/',
+		element: <CustomerLayout />,
+		children: [
+			{
+				index: true,
+				element: <HomePage />,
+			},
+			{
+				path: '/menu',
+				element: <MenuPage />,
+			},
+			{
+				path: '/checkout',
+				element: <CheckoutPage />,
+			},
+			{
+				path: '/order/:orderId',
+				element: <PaymentResultPage />,
+			},
+			// {
+			//   path: "/checkout/cancel",
+			//   element: <PaymentResultPage />,
+			// },
+		],
+	},
+	{
+		path: '/staff',
+		element: <StaffLayout />,
+		children: [
+			{
+				index: true,
+				element: <StaffPage />,
+			},
+			{
+				path: 'orders',
+				element: <StaffOrdersPage />,
+			},
+			{
+				path: 'admin',
+				element: <AdminPage />,
+			},
+		],
+	},
 ]);
 
 function Router() {
