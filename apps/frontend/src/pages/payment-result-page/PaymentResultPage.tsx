@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { OrderSummary } from "./OrderSummary";
 import { usePaymentResult } from "../../core/orders/usePaymentResults";
 import { OrderStatus } from "./OrderStatus";
-import { io, Socket } from "socket.io-client";
+import { io } from "socket.io-client";
 import { type OrderStatus as OrderStatusType } from "@app/shared";
 
 export function PaymentResultPage() {
