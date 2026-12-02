@@ -22,6 +22,7 @@ export function MenuPage() {
 
 	const items = useCartStore((state) => state.items);
 	const addItem = useCartStore((state) => state.addItem);
+	const addCustomItem = useCartStore((state) => state.addCustomItem);
 	const changeQuantity = useCartStore((state) => state.changeQuantity);
 
 	function getDrinkQuantity(productId: string) {
@@ -41,6 +42,13 @@ export function MenuPage() {
 		} else if (quantity > 0 && drink.inStock) {
 			addItem(drink);
 		}
+	}
+
+	function handleAddDishToCart() {
+		if (!dish || isLoading) return;
+
+		addCustomItem(dish);
+		setIsLabOpen(false);
 	}
 
 	return (
@@ -106,6 +114,7 @@ export function MenuPage() {
 				error={error}
 				onGenerate={handleGenerate}
 				onRegenerate={handleRegenerate}
+				onAddToCart={handleAddDishToCart}
 			/>
 		</Section>
 	);
