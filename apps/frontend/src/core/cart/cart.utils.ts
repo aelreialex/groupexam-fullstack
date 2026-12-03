@@ -13,11 +13,11 @@ export function createCustomCartItem(
 }
 
 export function toggleSelection(ids: string[], id: string, max: number) {
-	if (ids.includes(id)) {
-		return ids.filter((selectedId) => selectedId !== id);
-	}
+  if (ids.includes(id)) {
+    return ids.filter((selectedId) => selectedId !== id);
+  }
 
-	return ids.length < max ? [...ids, id] : ids;
+  return ids.length < max ? [...ids, id] : ids;
 }
 
 export function getUnitPrice(item: CartItem | CustomCartItem) {
@@ -30,12 +30,12 @@ export function getUnitPrice(item: CartItem | CustomCartItem) {
 		0,
 	);
 
-	const condimentsPrice = item.selectedCondiments.reduce(
-		(sum, condiment) => sum + condiment.price,
-		0,
-	);
+  const condimentsPrice = item.selectedCondiments.reduce(
+    (sum, condiment) => sum + condiment.price,
+    0,
+  );
 
-	return item.product.price + extrasPrice + condimentsPrice;
+  return item.product.price + extrasPrice + condimentsPrice;
 }
 
 export function getCartTotal(items: (CartItem | CustomCartItem)[]) {
@@ -46,15 +46,15 @@ export function getCartTotal(items: (CartItem | CustomCartItem)[]) {
 }
 
 export function getSelectionKey(
-	productId: string,
-	extras: Product['extras'],
-	condiments: Product['condiments'],
+  productId: string,
+  extras: Product["extras"],
+  condiments: Product["condiments"],
 ) {
-	return JSON.stringify([
-		productId,
-		extras.map((extra) => extra._id).sort(),
-		condiments.map((condiment) => condiment._id).sort(),
-	]);
+  return JSON.stringify([
+    productId,
+    extras.map((extra) => extra._id).sort(),
+    condiments.map((condiment) => condiment._id).sort(),
+  ]);
 }
 
 export function createOrderBody(
@@ -78,3 +78,22 @@ export function createOrderBody(
 		}),
 	};
 }
+
+// createOrderBody behöver ändras så beroende på type (product/custom) konverterar lite olika
+// Vanlig produkt:
+// {
+//   type: "product",
+//   productId: "...",
+//   quantity: 1,
+//   extras: ["..."],
+//   condiments: ["..."]
+// }
+// AI-genererad rätt:
+// {
+//   type: "custom",
+//   name: "Min specialkorv",
+//   quantity: 1,
+//   ingredients: ["..."],
+//   extras: ["..."],
+//   condiments: ["..."]
+// }
