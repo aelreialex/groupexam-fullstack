@@ -6,6 +6,7 @@ import {
 	MAX_CONDIMENTS_PER_MEAL,
 } from '../cart/cart.constants';
 import { toggleSelection } from '../cart/cart.utils';
+import type { CartItem } from '../cart/cart.types';
 
 export function useProductSelection(product: Product, cartItemId?: string) {
 	const [localExtraIds, setSelectedExtraIds] = useState<string[]>([]);
@@ -14,7 +15,9 @@ export function useProductSelection(product: Product, cartItemId?: string) {
 	const updateItemOptions = useCartStore((state) => state.updateItemOptions);
 
 	const cartItem = useCartStore((state) =>
-		state.items.find((item) => item.id === cartItemId),
+		state.items.find(
+			(item): item is CartItem => 'product' in item && item.id === cartItemId,
+		),
 	);
 
 	const isEditing = cartItemId !== undefined;
