@@ -5,6 +5,7 @@ import { AddStaffForm } from './AddStaffForm';
 import { useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
 import { authenticatedUserSchema } from '@app/shared';
+import { ingredientStock } from './IngredientStock';
 
 export function AdminPage() {
 	const user = authenticatedUserSchema.parse(useLoaderData());
@@ -67,16 +68,7 @@ export function AdminPage() {
 				</Pamphlet>
 				<div className='space-y-6'>
 					<Pamphlet title='Lager'>
-						<div className='space-y-3'>
-							<p className='text-xs font-bold uppercase tracking-wide text-brand-primary'>
-								Planerad funktion
-							</p>
-
-							<p className='text-sm text-text-secondary'>
-								Överblick över produkter och ingredienser som finns i lager
-								eller är slut.
-							</p>
-						</div>
+						<IngredientStock />
 					</Pamphlet>
 
 					<Pamphlet title='Meny & dagens lunch'>
