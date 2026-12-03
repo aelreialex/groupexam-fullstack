@@ -5,7 +5,7 @@ import { AddStaffForm } from './AddStaffForm';
 import { useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
 import { authenticatedUserSchema } from '@app/shared';
-import { ingredientStock } from './IngredientStock';
+import { IngredientStock } from './IngredientStock';
 
 export function AdminPage() {
 	const user = authenticatedUserSchema.parse(useLoaderData());
