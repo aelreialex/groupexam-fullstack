@@ -6,7 +6,7 @@ export interface OrderStatusUpdate {
 	status: OrderStatus;
 }
 
-// rvents emitted on "/staff"
+// events emitted on "/staff"
 export interface StaffServerToClientEvents {
 	"order:new": (order: Order) => void;
 	"order:updated": (order: Order) => void;
