@@ -17,24 +17,38 @@ import NisseHead from '../../assets/images/nisse-face.png';
 export function MenuPage() {
 	const menu = useOutletContext<Menu | undefined>();
 	const [isLabOpen, setIsLabOpen] = useState(false);
-	const { dish, isLoading, error, handleGenerate } = useNissesLab();
+	const { dish, isLoading, error, handleGenerate, handleRegenerate } =
+		useNissesLab();
 
 	const items = useCartStore((state) => state.items);
 	const addItem = useCartStore((state) => state.addItem);
+	const addCustomItem = useCartStore((state) => state.addCustomItem);
 	const changeQuantity = useCartStore((state) => state.changeQuantity);
 
 	function getDrinkQuantity(productId: string) {
-		return items.find((item) => item.product._id === productId)?.quantity ?? 0;
+		return (
+			items.find((item) => 'product' in item && item.product._id === productId)
+				?.quantity ?? 0
+		);
 	}
 
 	function handleDrinkQuantityChange(drink: Product, quantity: number) {
-		const item = items.find((item) => item.product._id === drink._id);
+		const item = items.find(
+			(item) => 'product' in item && item.product._id === drink._id,
+		);
 
 		if (item) {
 			changeQuantity(item.id, quantity);
 		} else if (quantity > 0 && drink.inStock) {
 			addItem(drink);
 		}
+	}
+
+	function handleAddDishToCart() {
+		if (!dish || isLoading) return;
+
+		addCustomItem(dish);
+		setIsLabOpen(false);
 	}
 
 	return (
@@ -99,6 +113,8 @@ export function MenuPage() {
 				isLoading={isLoading}
 				error={error}
 				onGenerate={handleGenerate}
+				onRegenerate={handleRegenerate}
+				onAddToCart={handleAddDishToCart}
 			/>
 		</Section>
 	);
