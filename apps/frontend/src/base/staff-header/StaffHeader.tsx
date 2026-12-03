@@ -33,7 +33,7 @@ export function StaffHeader({
           mx-auto max-w-6xl 
           flex flex-row items-center justify-between gap-4
           px-8 py-2
-        "
+        '
             >
                 <div className="flex flex-col items-center gap-4 md:flex-row">
                     <img src={logo} alt="Nisses Korvmoj" className="w-32" />
@@ -63,7 +63,7 @@ export function StaffHeader({
             text-xs 
             self-start md:self-center
             mt-4 md:mt-0
-          "
+          '
                     >
                         <div className="text-right leading-tight">
                             <p className="text-[12px] uppercase text-text-secondary">
