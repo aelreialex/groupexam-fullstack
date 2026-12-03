@@ -13,7 +13,7 @@ export function AdminPage() {
 	const user = authenticatedUserSchema.parse(useLoaderData());
 	const [isAddingStaff, setIsAddingStaff] = useState(false);
 	return (
-		<Section>
+		<Section compactTop>
 			<AdminNavigation />
 			<div className='mb-8 space-y-3'>
 				<p className='text-sm font-bold uppercase tracking-wide text-brand-primary'>

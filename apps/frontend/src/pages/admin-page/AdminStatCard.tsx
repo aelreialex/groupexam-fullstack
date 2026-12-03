@@ -20,11 +20,11 @@ export function AdminStatCard({
 			</div>
 
 			<div className='min-w-0 space-y-2'>
-				<h2 className='font-alfa-slab-one text-lg text-brand-primary'>
+				<h2 className='font-alfa-slab-one text-sm text-brand-primary'>
 					{title}
 				</h2>
 
-				<p className='wrap-break-word font-alfa-slab-one text-3xl text-text-primary'>
+				<p className='wrap-break-word font-alfa-slab-one text-xl text-text-primary'>
 					{value}
 				</p>
 
