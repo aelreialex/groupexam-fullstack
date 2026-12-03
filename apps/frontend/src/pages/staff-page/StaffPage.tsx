@@ -2,7 +2,7 @@ import { Button } from '@app/button';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import type { SubmitEvent } from 'react';
-import { login } from '@app/auth';
+import { login, getCurrentUser } from '@app/auth';
 import { useNavigate } from 'react-router-dom';
 import nisse from '../../assets/images/nisse-big.png';
 import { StaffHeading } from '../../assets/images/staff-heading';
@@ -28,7 +28,16 @@ export function StaffPage() {
 
 		try {
 			await login({ username, password });
-			navigate('/staff/orders', { replace: true });
+
+			const user = await getCurrentUser();
+
+			if (!user) {
+				throw new Error('Inloggningen kunde inte bekräftas. Försök igen.');
+			}
+
+			navigate(user.role === 'admin' ? '/staff/admin' : '/staff/orders', {
+				replace: true,
+			});
 		} catch (error) {
 			setLoginError(
 				error instanceof Error ? error.message : 'Något gick fel. Försök igen.',
