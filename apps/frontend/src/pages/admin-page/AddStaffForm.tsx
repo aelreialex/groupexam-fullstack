@@ -33,7 +33,9 @@ export function AddStaffForm() {
 
 		try {
 			await registerUser(result.data);
-			setSuccess(`Kontot för ${result.data.username} har skapats.`);
+			setSuccess(
+				`Kontot för ${result.data.username} har skapats. Exempellistan uppdateras inte ännu.`,
+			);
 			form.reset();
 		} catch (error) {
 			setError(

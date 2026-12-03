@@ -62,9 +62,42 @@ export function AdminPage() {
 						</div>
 					)}
 
-					<p className='text-sm text-text-secondary'>
-						Personallistan är ännu inte ansluten.
-					</p>
+					<div className='space-y-3'>
+						<p className='text-sm text-text-secondary'>
+							Designförslag med exempelkonton. Listan är inte kopplad till
+							personaldatabasen.
+						</p>
+
+						<div className='overflow-x-auto'>
+							<table className='w-full text-left text-sm'>
+								<caption className='sr-only'>
+									Exempel på hur personallistan ska visas
+								</caption>
+
+								<thead className='border-b border-border-strong'>
+									<tr>
+										<th scope='col' className='px-3 py-3'>
+											Användarnamn
+										</th>
+										<th scope='col' className='px-3 py-3'>
+											Roll
+										</th>
+									</tr>
+								</thead>
+
+								<tbody className='divide-y divide-border-subtle'>
+									<tr>
+										<td className='px-3 py-3 font-bold'>nisse</td>
+										<td className='px-3 py-3'>Admin</td>
+									</tr>
+									<tr>
+										<td className='px-3 py-3 font-bold'>sommarpersonal</td>
+										<td className='px-3 py-3'>personal</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
 				</Pamphlet>
 				<div className='space-y-6'>
 					<Pamphlet title='Lager'>
