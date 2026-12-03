@@ -1,5 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import * as authService from "../services/auth.service";
+import { ApiResponse } from "@app/shared";
+import createError from "http-errors";
+import { verifyToken } from "../utils/jwt.utils";
+import { JwtPayload } from "jsonwebtoken";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -41,7 +45,7 @@ export const registerUser = async (
 
 export const loginUser = async (
 	req: Request<{}, {}, LoginRequestBody>,
-	res: Response,
+	res: Response<ApiResponse<{ username: string; role: "staff" | "admin" }>>,
 	_next: NextFunction,
 ): Promise<void> => {
 	// if (!req.body.username || !req.body.password) {
@@ -66,6 +70,10 @@ export const loginUser = async (
 	res.status(200).json({
 		success: true,
 		message: "Logged in successfully",
+		data: {
+			username: result.username,
+			role: result.role,
+		},
 	});
 };
 
@@ -83,5 +91,28 @@ export const logoutUser = async (
 	res.status(200).json({
 		success: true,
 		message: "Logged out successfully",
+	});
+};
+
+export const getMe = async (
+	req: Request,
+	res: Response<ApiResponse<{ username: string; role: "staff" | "admin" }>>,
+	_next: NextFunction,
+): Promise<void> => {
+	const token = req.cookies?.token;
+
+	if (!token) {
+		throw createError(401, "Saknas token");
+	}
+
+	const decodedToken = verifyToken(req.cookies.token) as JwtPayload;
+
+	res.status(200).json({
+		success: true,
+		message: "Succesfully fetched current logged in user",
+		data: {
+			username: decodedToken.username,
+			role: decodedToken.role,
+		},
 	});
 };
