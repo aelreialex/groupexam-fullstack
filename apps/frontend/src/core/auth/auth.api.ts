@@ -1,4 +1,9 @@
-import { createUserSchema, type User } from '@app/shared';
+import {
+	createUserSchema,
+	type User,
+	authenticatedUserSchema,
+	type AuthenticatedUser,
+} from '@app/shared';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 
@@ -39,4 +44,27 @@ export async function registerUser(user: User): Promise<void> {
 	if (!response.ok || !result.success) {
 		throw new Error(result.message ?? 'Kunde inte skapa personalkontot.');
 	}
+}
+
+export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+	const response = await fetch(`${API_URL}/api/auth/me`, {
+		credentials: 'include',
+		cache: 'no-store',
+	});
+
+	if (response.status === 401) {
+		return null;
+	}
+
+	if (!response.ok) {
+		throw new Error('Kunde inte kontrollera din inloggning.');
+	}
+
+	const result = await response.json();
+
+	if (!result.success || !result.data) {
+		throw new Error('Svaret saknar användaruppgifter.');
+	}
+
+	return authenticatedUserSchema.parse(result.data);
 }
