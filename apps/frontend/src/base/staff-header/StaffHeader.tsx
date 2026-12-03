@@ -26,9 +26,7 @@ export function StaffHeader({
 		<header className='sticky top-0 z-30 w-full border-b border-border-strong bg-bg-staff-header'>
 			<div
 				className='
-        mx-auto max-w-6xl 
-        flex flex-row items-center justify-between gap-4
-        px-8 py-2
+        mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-2 sm:px-8
         '>
 				<div className='flex flex-col items-center gap-4 md:flex-row'>
 					<img src={logo} alt='Nisses Korvmoj' className='w-32' />
