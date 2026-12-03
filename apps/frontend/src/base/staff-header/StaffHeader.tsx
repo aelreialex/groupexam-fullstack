@@ -2,6 +2,8 @@ import logo from '../../assets/images/Logo.svg';
 import { Button } from '../button/Button';
 import { logout as logoutFunction } from '../../core/auth/auth.api';
 import { useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@app/auth';
 
 type StaffHeaderProps = {
 	showUserInfo?: boolean;
@@ -13,6 +15,18 @@ export function StaffHeader({
 	showCustomerLink = false,
 }: StaffHeaderProps) {
 	const navigate = useNavigate();
+
+	const {
+		data: user,
+		isFetching,
+		isError,
+	} = useQuery({
+		queryKey: ['current-user'],
+		queryFn: getCurrentUser,
+		enabled: showUserInfo,
+		staleTime: 0,
+		retry: false,
+	});
 
 	const logout = async () => {
 		try {
@@ -59,7 +73,13 @@ export function StaffHeader({
 							<p className='text-[12px] uppercase text-text-secondary'>
 								Inloggad som
 							</p>
-							<p className='font-semibold text-[12px]'>Elin Larsson</p>
+							<p className='font-semibold text-[12px]'>
+								{isFetching
+									? 'Kontrollerar...'
+									: isError
+										? 'Kunde inte hämta användaren'
+										: (user?.username ?? 'Inte inloggad')}
+							</p>
 						</div>
 						<span
 							aria-hidden='true'
