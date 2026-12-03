@@ -14,6 +14,7 @@ import createError from "http-errors";
 import Stripe from "stripe";
 import { Types } from "mongoose";
 import OrderModel from "../models/order.model";
+import { getIO, getStaffRoom } from "../socket";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -649,4 +650,135 @@ export const createCartSnapshot = async (body: CreateOrder) => {
 
 	return { cartSnapshot, totalOrderPrice };
 };
-*/
+
+// sequntially increases counter, resets each new day
+export const getNextOrderNumber = async (): Promise<number> => {
+	const today = new Date().toLocaleDateString("sv-SE");
+
+	const counter = await CounterModel.findOneAndUpdate(
+		{ _id: `orders-${today}` },
+		//increases with 1
+		{ $inc: { seq: 1 } },
+		//returns the new and updated value
+		{ returnDocument: "after", upsert: true },
+	);
+
+	return counter.seq;
+};
+
+// type OrderFilter = {
+// 	status?: OrderStatus | { $in: OrderStatus[] };
+// 	paymentStatus?: string;
+// }
+
+export const getOrders = async (
+	status?: OrderStatus,
+	paymentStatus?: PaymentStatus,
+): Promise<{ success: boolean; orderslist: unknown[] }> => {
+	const filter: {
+		status?: { $in: OrderStatus[] };
+		paymentStatus?: { $in: PaymentStatus[] };
+	} = {};
+
+	if (status) {
+		const statusList = status
+			.split(",")
+			.map((item) => item.trim())
+			.filter(Boolean) as OrderStatus[];
+
+		if (statusList.length > 0) {
+			filter.status = { $in: statusList };
+		}
+	}
+
+	if (paymentStatus) {
+		const paymentList = paymentStatus
+			.split(",")
+			.map((item) => item.trim())
+			.filter(Boolean) as PaymentStatus[];
+
+		if (paymentList.length > 0) {
+			filter.paymentStatus = { $in: paymentList };
+		}
+	}
+
+	const orders = await OrderModel.find(filter);
+
+	return {
+		success: true,
+		orderslist: orders,
+	};
+};
+
+export const confirmOrder = async (
+	orderId: string,
+	sessionId: string,
+): Promise<Order> => {
+	// fetch order and make some basic checks
+	const order = await OrderModel.findById(orderId);
+
+	if (!order) {
+		throw createError(404, "Order kunde inte hittas");
+	}
+	if (order.paymentStatus === "paid") {
+		return formatOrder(order);
+	}
+
+	// fetch session and make some basic checks
+	const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+	if (session.payment_status !== "paid") {
+		throw createError(400, "Betalningen är inte genomförd");
+	}
+
+	if (session.metadata?.orderId !== order._id.toString()) {
+		throw createError(400, "Ogiltlig betalningssession för denna order");
+	}
+
+	// update order
+	order.paymentStatus = "paid";
+	order.customerName = session.customer_details?.name || "Gäst";
+	order.customerEmail = session.customer_details?.email || undefined;
+
+	await order.save();
+
+	const formattedOrder = formatOrder(order);
+
+	getStaffRoom().emit("order:new", formattedOrder);
+
+	return formattedOrder;
+};
+
+export const changeOrderStatus = async (
+	orderId: string,
+	orderStatus: OrderStatus,
+): Promise<Order> => {
+	const order = await OrderModel.findById(orderId);
+
+	if (!order) {
+		throw createError(404, "Order kunde inte hittas");
+	}
+
+	order.status = orderStatus;
+
+	await order.save();
+
+	const formattedOrder = formatOrder(order);
+
+	getStaffRoom().emit("order:updated", formattedOrder);
+
+	getIO().to(`order-${formattedOrder._id}`).emit("order:status", {
+		orderId: formattedOrder._id,
+		orderNumber: formattedOrder.orderNumber,
+		status: formattedOrder.status,
+	});
+
+	return formattedOrder;
+};
+
+type OrderDocument = InstanceType<typeof OrderModel>;
+
+const formatOrder = (order: OrderDocument): Order => {
+	const { __v, ...cleanOrder } = order.toJSON();
+	return cleanOrder as unknown as Order;
+};
