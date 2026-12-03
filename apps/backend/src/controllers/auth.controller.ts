@@ -1,14 +1,17 @@
-import { Request, Response, NextFunction } from 'express';
-import * as authService from '../services/auth.service';
-import { authenticatedUserSchema } from '@app/shared';
-import { verifyToken } from '../utils/jwt.utils';
+import { Request, Response, NextFunction } from "express";
+import * as authService from "../services/auth.service";
+import { ApiResponse } from "@app/shared";
+import createError from "http-errors";
+import { verifyToken } from "../utils/jwt.utils";
+import { JwtPayload } from "jsonwebtoken";
+import { authenticatedUserSchema } from "@app/shared";
 
 const isProd = process.env.NODE_ENV === 'production';
 
 export interface RegisterRequestBody {
 	username: string;
 	password: string;
-	role: 'staff' | 'admin';
+	role: "staff" | "admin";
 }
 
 export interface LoginRequestBody {
@@ -24,7 +27,7 @@ export const registerUser = async (
 	if (!req.body.username || !req.body.password) {
 		return next({
 			status: 400,
-			message: 'Användarnamn och lösenord måste vara ifyllda',
+			message: "Användarnamn och lösenord måste vara ifyllda",
 		});
 	}
 
@@ -36,14 +39,14 @@ export const registerUser = async (
 
 	res.status(201).json({
 		success: true,
-		message: 'Användaren registrerad',
+		message: "Användaren registrerad",
 		user: result.user,
 	});
 };
 
 export const loginUser = async (
 	req: Request<{}, {}, LoginRequestBody>,
-	res: Response,
+	res: Response<ApiResponse<{ username: string; role: "staff" | "admin" }>>,
 	_next: NextFunction,
 ): Promise<void> => {
 	// if (!req.body.username || !req.body.password) {
@@ -58,30 +61,34 @@ export const loginUser = async (
 		password: req.body.password,
 	});
 
-	const isProd = process.env.NODE_ENV === 'production';
+	const isProd = process.env.NODE_ENV === "production";
 
-	res.cookie('token', result.token, {
+	res.cookie("token", result.token, {
 		httpOnly: true,
 		secure: isProd,
-		sameSite: isProd ? 'none' : 'lax',
+		sameSite: isProd ? "none" : "lax",
 		maxAge: 24 * 60 * 60 * 1000,
 	});
 
 	res.status(200).json({
 		success: true,
-		message: 'Logged in successfully',
+		message: "Logged in successfully",
+		data: {
+			username: result.username,
+			role: result.role,
+		},
 	});
 };
 
 export const getCurrentUser = (req: Request, res: Response): void => {
-	res.setHeader('Cache-Control', 'no-store');
+	res.setHeader("Cache-Control", "no-store");
 
 	const token = req.cookies?.token;
 
-	if (typeof token !== 'string' || !token) {
+	if (typeof token !== "string" || !token) {
 		res.status(401).json({
 			success: false,
-			message: 'Du är inte inloggad.',
+			message: "Du är inte inloggad.",
 		});
 		return;
 	}
@@ -93,7 +100,7 @@ export const getCurrentUser = (req: Request, res: Response): void => {
 		if (!result.success) {
 			res.status(401).json({
 				success: false,
-				message: 'Inloggningen innehåller ogiltiga användaruppgifter.',
+				message: "Inloggningen innehåller ogiltiga användaruppgifter.",
 			});
 			return;
 		}
@@ -105,7 +112,7 @@ export const getCurrentUser = (req: Request, res: Response): void => {
 	} catch {
 		res.status(401).json({
 			successs: false,
-			message: 'Din inloggning är ogiltig eller har gått ut.',
+			message: "Din inloggning är ogiltig eller har gått ut.",
 		});
 	}
 };
@@ -124,5 +131,29 @@ export const logoutUser = async (
 	res.status(200).json({
 		success: true,
 		message: 'Logged out successfully',
+	});
+};
+
+// we wrote the same function by mistake, saving this on here
+export const getMe = async (
+	req: Request,
+	res: Response<ApiResponse<{ username: string; role: "staff" | "admin" }>>,
+	_next: NextFunction,
+): Promise<void> => {
+	const token = req.cookies?.token;
+
+	if (!token) {
+		throw createError(401, "Saknas token");
+	}
+
+	const decodedToken = verifyToken(req.cookies.token) as JwtPayload;
+
+	res.status(200).json({
+		success: true,
+		message: "Succesfully fetched current logged in user",
+		data: {
+			username: decodedToken.username,
+			role: decodedToken.role,
+		},
 	});
 };
