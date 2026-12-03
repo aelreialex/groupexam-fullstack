@@ -6,12 +6,14 @@ import { useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
 import { authenticatedUserSchema } from '@app/shared';
 import { IngredientStock } from './IngredientStock';
+import { AdminNavigation } from './AdminNavigation';
 
 export function AdminPage() {
 	const user = authenticatedUserSchema.parse(useLoaderData());
 	const [isAddingStaff, setIsAddingStaff] = useState(false);
 	return (
 		<Section>
+			<AdminNavigation />
 			<div className='mb-8 space-y-3'>
 				<p className='text-sm font-bold uppercase tracking-wide text-brand-primary'>
 					Administration
