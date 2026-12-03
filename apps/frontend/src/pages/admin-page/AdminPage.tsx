@@ -3,8 +3,11 @@ import { Pamphlet } from '@app/pamphlet';
 import { Button } from '@app/button';
 import { AddStaffForm } from './AddStaffForm';
 import { useState } from 'react';
+import { useLoaderData } from 'react-router-dom';
+import { authenticatedUserSchema } from '@app/shared';
 
 export function AdminPage() {
+	const user = authenticatedUserSchema.parse(useLoaderData());
 	const [isAddingStaff, setIsAddingStaff] = useState(false);
 	return (
 		<Section>
@@ -13,7 +16,7 @@ export function AdminPage() {
 					Administration
 				</p>
 				<h1 className='font-alfa-slab-one text-4xl text-brand-primary md:text-5xl'>
-					Välkommen, Nisse!
+					Välkommen, {user.username}!
 				</h1>
 
 				<p className='text-text-secondary'>Här håller du koll på korvmojen.</p>
