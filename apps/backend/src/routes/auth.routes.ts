@@ -3,7 +3,6 @@ import * as authController from "../controllers/auth.controller";
 import { requireAdmin } from "../middlewares/authVerifyAdmin.middleware";
 import { zodValidate } from "../middlewares/validateBody.middleware";
 import { createUserSchema, loginUserSchema } from "@app/shared";
-import { requireAuth } from "../middlewares/auth.middleware";
 
 const router = Router();
 
