@@ -1,5 +1,16 @@
-import type { CreateOrder, Product } from '@app/shared';
-import type { CartItem } from './cart.types';
+import type { CreateOrder, Product, ValidatedGeneratedDish } from '@app/shared';
+import type { CartItem, CustomCartItem } from './cart.types';
+
+export function createCustomCartItem(
+	dish: ValidatedGeneratedDish,
+): CustomCartItem {
+	return {
+		id: crypto.randomUUID(),
+		type: 'custom',
+		dish,
+		quantity: 1,
+	};
+}
 
 export function toggleSelection(ids: string[], id: string, max: number) {
 	if (ids.includes(id)) {
@@ -9,7 +20,11 @@ export function toggleSelection(ids: string[], id: string, max: number) {
 	return ids.length < max ? [...ids, id] : ids;
 }
 
-export function getUnitPrice(item: CartItem) {
+export function getUnitPrice(item: CartItem | CustomCartItem) {
+	if ('dish' in item) {
+		return item.dish.price;
+	}
+
 	const extrasPrice = item.selectedExtras.reduce(
 		(sum, extra) => sum + extra.price,
 		0,
@@ -23,7 +38,7 @@ export function getUnitPrice(item: CartItem) {
 	return item.product.price + extrasPrice + condimentsPrice;
 }
 
-export function getCartTotal(items: CartItem[]) {
+export function getCartTotal(items: (CartItem | CustomCartItem)[]) {
 	return items.reduce(
 		(total, item) => total + getUnitPrice(item) * item.quantity,
 		0,
@@ -42,14 +57,43 @@ export function getSelectionKey(
 	]);
 }
 
-export function createOrderBody(items: CartItem[]): CreateOrder {
+export function createOrderBody(
+	items: (CartItem | CustomCartItem)[],
+): CreateOrder {
 	return {
-		cart: items.map((item) => ({
-			type: 'product',
-			productId: item.product._id,
-			quantity: item.quantity,
-			extras: item.selectedExtras.map((extra) => extra._id),
-			condiments: item.selectedCondiments.map((condiment) => condiment._id),
-		})),
+		cart: items.map((item) => {
+			if ('dish' in item) {
+				throw new Error(
+					'AI-rätter kan inte beställas ännu. Ta bort AI-rätten för att fortsätta till betalningen.',
+				);
+			}
+
+			return {
+				type: 'product',
+				productId: item.product._id,
+				quantity: item.quantity,
+				extras: item.selectedExtras.map((extra) => extra._id),
+				condiments: item.selectedCondiments.map((condiment) => condiment._id),
+			};
+		}),
 	};
 }
+
+// createOrderBody behöver ändras så beroende på type (product/custom) konverterar lite olika
+// Vanlig produkt:
+// {
+//   type: "product",
+//   productId: "...",
+//   quantity: 1,
+//   extras: ["..."],
+//   condiments: ["..."]
+// }
+// AI-genererad rätt:
+// {
+//   type: "custom",
+//   name: "Min specialkorv",
+//   quantity: 1,
+//   ingredients: ["..."],
+//   extras: ["..."],
+//   condiments: ["..."]
+// }

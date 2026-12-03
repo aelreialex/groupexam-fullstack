@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { Product } from '@app/shared';
-import type { CartItem } from './cart.types';
+import type { Product, ValidatedGeneratedDish } from '@app/shared';
+import type { CartItem, CustomCartItem } from './cart.types';
 import { MAX_DRINK_QUANTITY, MAX_MEAL_QUANTITY } from './cart.constants';
-import { getSelectionKey } from './cart.utils';
+import { createCustomCartItem, getSelectionKey } from './cart.utils';
 
 type CartState = {
-	items: CartItem[];
+	items: (CartItem | CustomCartItem)[];
+	addCustomItem: (dish: ValidatedGeneratedDish) => void;
 	addItem: (
 		product: Product,
 		selectedExtras?: Product['extras'],
@@ -25,6 +26,14 @@ export const useCartStore = create<CartState>()(
 	persist(
 		(set) => ({
 			items: [],
+
+			addCustomItem: (dish) => {
+				const newItem = createCustomCartItem(dish);
+
+				set((state) => ({
+					items: [...state.items, newItem],
+				}));
+			},
 
 			addItem: (product, selectedExtras = [], selectedCondiments = []) => {
 				// Skapa en unik nyckel baserad på produkten och dess valda tillbehör.
@@ -48,6 +57,7 @@ export const useCartStore = create<CartState>()(
 					// Kontrollera om samma produkt med samma tillbehör redan finns i varukorgen.
 					const existingItem = state.items.find(
 						(item) =>
+							'product' in item &&
 							getSelectionKey(
 								item.product._id,
 								item.selectedExtras,
@@ -64,7 +74,7 @@ export const useCartStore = create<CartState>()(
 											...item,
 											// Begränsa antalet till 5 för drycker och 10 för övriga produkter.
 											quantity: Math.min(
-												item.product.category === 'drink'
+												'product' in item && item.product.category === 'drink'
 													? MAX_DRINK_QUANTITY
 													: MAX_MEAL_QUANTITY,
 												item.quantity + 1,
@@ -93,7 +103,7 @@ export const useCartStore = create<CartState>()(
 
 								// Bestäm maxgräns: 5 för drycker och 10 för övriga produkter.
 								const max =
-									item.product.category === 'drink'
+									'product' in item && item.product.category === 'drink'
 										? MAX_DRINK_QUANTITY
 										: MAX_MEAL_QUANTITY;
 
@@ -112,7 +122,7 @@ export const useCartStore = create<CartState>()(
 			updateItemOptions: (id, selectedExtras, selectedCondiments) => {
 				set((state) => ({
 					items: state.items.map((item) =>
-						item.id === id
+						item.id === id && 'product' in item
 							? { ...item, selectedExtras, selectedCondiments }
 							: item,
 					),
