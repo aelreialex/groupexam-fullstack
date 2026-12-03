@@ -3,7 +3,7 @@ import * as authService from '../services/auth.service';
 import { authenticatedUserSchema } from '@app/shared';
 import { verifyToken } from '../utils/jwt.utils';
 
-const isProd = process.env.NODE_ENV === "production";
+const isProd = process.env.NODE_ENV === 'production';
 
 export interface RegisterRequestBody {
 	username: string;
@@ -108,19 +108,21 @@ export const getCurrentUser = (req: Request, res: Response): void => {
 			message: 'Din inloggning är ogiltig eller har gått ut.',
 		});
 	}
+};
+
 export const logoutUser = async (
 	_req: Request,
 	res: Response,
 	_next: NextFunction,
 ): Promise<void> => {
-	res.clearCookie("token", {
+	res.clearCookie('token', {
 		httpOnly: true,
 		secure: isProd,
-		sameSite: isProd ? "none" : "lax",
+		sameSite: isProd ? 'none' : 'lax',
 	});
 
 	res.status(200).json({
 		success: true,
-		message: "Logged out successfully",
+		message: 'Logged out successfully',
 	});
 };
