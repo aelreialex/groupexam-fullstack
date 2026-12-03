@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import logo from '../../assets/images/Logo.svg';
 import { Link } from 'react-router-dom';
 
@@ -19,7 +20,9 @@ export function StaffHeader({
           px-4 py-2
         '>
 				<div className='flex flex-col items-center gap-4 md:flex-row'>
-					<img src={logo} alt='Nisses Korvmoj' className='w-32' />
+					<NavLink to='/'>
+						<img src={logo} alt='Nisses Korvmoj' className='w-32' />
+					</NavLink>
 
 					<div className='leading-tight'>
 						<p className='font-alfa-slab-one text-sm text-brand-primary'>

@@ -17,4 +17,6 @@ router.post('/login', zodValidate(loginUserSchema), authController.loginUser);
 
 router.get('/me', authController.getCurrentUser);
 
+router.post("/logout", authController.logoutUser);
+
 export default router;
