@@ -94,6 +94,7 @@ export const logoutUser = async (
 	});
 };
 
+// we wrote the same function by mistake, saving this on here
 export const getMe = async (
 	req: Request,
 	res: Response<ApiResponse<{ username: string; role: "staff" | "admin" }>>,
