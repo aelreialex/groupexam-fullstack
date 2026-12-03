@@ -11,9 +11,9 @@ type NissesLabModalProps = {
 	dish: DishPreview | null;
 	isLoading?: boolean;
 	error?: string;
-	onRegenerate?: () => void;
 	onGenerate: (message: string) => void;
 	onAddToCart?: () => void;
+	lastGeneratedMessage: string;
 };
 
 export type DishPreview = {
@@ -31,9 +31,9 @@ export function NissesLabModal({
 	dish,
 	isLoading = false,
 	error,
-	onRegenerate,
 	onGenerate,
 	onAddToCart,
+	lastGeneratedMessage,
 }: NissesLabModalProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -61,7 +61,11 @@ export function NissesLabModal({
             bg-bg-surface p-6 text-text-primary
             backdrop:bg-black/50'>
 			<NissesLabIntro />
-			<NissesLabForm isLoading={isLoading} onGenerate={onGenerate} />
+			<NissesLabForm
+				isLoading={isLoading}
+				onGenerate={onGenerate}
+				lastGeneratedMessage={lastGeneratedMessage}
+			/>
 
 			{isLoading ? (
 				<p role='status' className='my-6 font-kalam text-xl'>
@@ -82,12 +86,6 @@ export function NissesLabModal({
 					Lägg i kundkorg
 				</Button>
 
-				<Button
-					variant='secondary'
-					onClick={onRegenerate}
-					disabled={isLoading || !onRegenerate}>
-					{error ? 'Försök igen' : 'Slumpa om'}
-				</Button>
 				<Button
 					variant='secondary'
 					onClick={onClose}

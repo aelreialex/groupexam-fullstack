@@ -63,9 +63,16 @@ export function createOrderBody(
 	return {
 		cart: items.map((item) => {
 			if ('dish' in item) {
-				throw new Error(
-					'AI-rätter kan inte beställas ännu. Ta bort AI-rätten för att fortsätta till betalningen.',
-				);
+				return {
+					type: 'custom',
+					name: item.dish.name,
+					quantity: item.quantity,
+					ingredients: item.dish.ingredients.map(
+						(ingredient) => ingredient._id,
+					),
+					extras: item.dish.extras.map((ingredient) => ingredient._id),
+					condiments: item.dish.condiments.map((ingredient) => ingredient._id),
+				};
 			}
 
 			return {

@@ -17,8 +17,15 @@ import NisseHead from '../../assets/images/nisse-face.png';
 export function MenuPage() {
 	const menu = useOutletContext<Menu | undefined>();
 	const [isLabOpen, setIsLabOpen] = useState(false);
-	const { dish, isLoading, error, handleGenerate, handleRegenerate } =
-		useNissesLab();
+	const [labFormVersion, setLabFormVersion] = useState(0);
+	const {
+		dish,
+		isLoading,
+		error,
+		handleGenerate,
+		lastGeneratedMessage,
+		resetDish,
+	} = useNissesLab();
 
 	const items = useCartStore((state) => state.items);
 	const addItem = useCartStore((state) => state.addItem);
@@ -48,6 +55,8 @@ export function MenuPage() {
 		if (!dish || isLoading) return;
 
 		addCustomItem(dish);
+		resetDish();
+		setLabFormVersion((version) => version + 1);
 		setIsLabOpen(false);
 	}
 
@@ -107,14 +116,15 @@ export function MenuPage() {
 				</Pamphlet>
 			</div>
 			<NissesLabModal
+				key={labFormVersion}
 				isOpen={isLabOpen}
 				onClose={() => setIsLabOpen(false)}
 				dish={dish}
 				isLoading={isLoading}
 				error={error}
 				onGenerate={handleGenerate}
-				onRegenerate={handleRegenerate}
 				onAddToCart={handleAddDishToCart}
+				lastGeneratedMessage={lastGeneratedMessage}
 			/>
 		</Section>
 	);
