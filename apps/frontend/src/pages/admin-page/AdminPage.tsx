@@ -8,6 +8,7 @@ import { authenticatedUserSchema } from '@app/shared';
 import { IngredientStock } from './IngredientStock';
 import { AdminNavigation } from './AdminNavigation';
 import { AdminOverview } from './AdminOverview';
+import { StaffPreview } from './StaffPreview';
 
 export function AdminPage() {
 	const user = authenticatedUserSchema.parse(useLoaderData());
@@ -16,9 +17,6 @@ export function AdminPage() {
 		<Section compactTop>
 			<AdminNavigation />
 			<div className='mb-8 space-y-3'>
-				<p className='text-sm font-bold uppercase tracking-wide text-brand-primary'>
-					Administration
-				</p>
 				<h1 className='font-alfa-slab-one text-4xl text-brand-primary md:text-5xl'>
 					Välkommen, {user.username}!
 				</h1>
@@ -52,42 +50,7 @@ export function AdminPage() {
 						</div>
 					)}
 
-					<div className='space-y-3'>
-						<p className='text-sm text-text-secondary'>
-							Designförslag med exempelkonton. Listan är inte kopplad till
-							personaldatabasen.
-						</p>
-
-						<div className='overflow-x-auto'>
-							<table className='w-full text-left text-sm'>
-								<caption className='sr-only'>
-									Exempel på hur personallistan ska visas
-								</caption>
-
-								<thead className='border-b border-border-strong'>
-									<tr>
-										<th scope='col' className='px-3 py-3'>
-											Användarnamn
-										</th>
-										<th scope='col' className='px-3 py-3'>
-											Roll
-										</th>
-									</tr>
-								</thead>
-
-								<tbody className='divide-y divide-border-subtle'>
-									<tr>
-										<td className='px-3 py-3 font-bold'>nisse</td>
-										<td className='px-3 py-3'>Admin</td>
-									</tr>
-									<tr>
-										<td className='px-3 py-3 font-bold'>sommarpersonal</td>
-										<td className='px-3 py-3'>personal</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
+					<StaffPreview />
 				</Pamphlet>
 				<div className='space-y-6'>
 					<Pamphlet title='Lager'>
