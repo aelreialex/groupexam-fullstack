@@ -17,6 +17,7 @@ import NisseHead from '../../assets/images/nisse-face.png';
 export function MenuPage() {
 	const menu = useOutletContext<Menu | undefined>();
 	const [isLabOpen, setIsLabOpen] = useState(false);
+	const [labFormVersion, setLabFormVersion] = useState(0);
 	const {
 		dish,
 		isLoading,
@@ -55,6 +56,7 @@ export function MenuPage() {
 
 		addCustomItem(dish);
 		resetDish();
+		setLabFormVersion((version) => version + 1);
 		setIsLabOpen(false);
 	}
 
@@ -114,6 +116,7 @@ export function MenuPage() {
 				</Pamphlet>
 			</div>
 			<NissesLabModal
+				key={labFormVersion}
 				isOpen={isLabOpen}
 				onClose={() => setIsLabOpen(false)}
 				dish={dish}
