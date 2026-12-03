@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getMenu } from '../../core/menu/menu.api';
+import { getMenuIngredients } from '../../core/menu/menu.utils';
 
 export function IngredientStock() {
 	const {
@@ -19,17 +20,7 @@ export function IngredientStock() {
 		return <p role='alert'>Kunde inte hämta lagerstatus.</p>;
 	}
 
-	const allIngredients = [...menu.meals, ...menu.drinks].flatMap((product) => [
-		...product.ingredients,
-		...product.extras,
-		...product.condiments,
-	]);
-
-	const ingredients = [
-		...new Map(
-			allIngredients.map((ingredient) => [ingredient._id, ingredient]),
-		).values(),
-	].sort((a, b) => a.name.localeCompare(b.name, 'sv'));
+	const ingredients = getMenuIngredients(menu);
 
 	return (
 		<div className='space-y-3'>
