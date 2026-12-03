@@ -78,3 +78,22 @@ export function createOrderBody(
 		}),
 	};
 }
+
+// createOrderBody behöver ändras så beroende på type (product/custom) konverterar lite olika
+// Vanlig produkt:
+// {
+//   type: "product",
+//   productId: "...",
+//   quantity: 1,
+//   extras: ["..."],
+//   condiments: ["..."]
+// }
+// AI-genererad rätt:
+// {
+//   type: "custom",
+//   name: "Min specialkorv",
+//   quantity: 1,
+//   ingredients: ["..."],
+//   extras: ["..."],
+//   condiments: ["..."]
+// }
