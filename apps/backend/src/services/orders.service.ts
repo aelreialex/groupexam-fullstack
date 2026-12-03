@@ -70,13 +70,12 @@ export const createOrder = async (body: CreateOrder) => {
   return formatOrder(order);
 };
 
-// might need to refactor for custom hotdog later and maybe split up the code in to functions for DRY and readability
 // function to capture the exact history of the product/ingredients/price etc at the point of purchase
 export const createCartSnapshot = async (body: CreateOrder) => {
   const productCart = body.cart.filter((item) => item.type === "product");
   const customCart = body.cart.filter((item) => item.type === "custom");
 
-  const [{ productSnapshots }, { customSnapshots }] = await Promise.all([
+  const [productSnapshots, customSnapshots] = await Promise.all([
     createProductSnapshot(productCart),
     createCustomSnapshot(customCart),
   ]);
@@ -115,8 +114,6 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
   // ["id", {the full object without id}],[...]
   const productMap = new Map(products.map((p) => [p._id.toString(), p]));
   const ingredientMap = new Map(ingredients.map((i) => [i._id.toString(), i]));
-
-  // let totalOrderPrice = 0;
 
   // validation and snapshot creation
   const productSnapshots: ItemSnapshot[] = cart.map((item) => {
@@ -207,8 +204,6 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
     const itemPrice = validProduct.price + addonsPrice;
     const totalItemPrice = itemPrice * item.quantity;
 
-    // totalOrderPrice += totalItemPrice;
-
     return {
       type: "product",
       productId: validProduct._id.toString(),
@@ -223,7 +218,7 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
     };
   });
 
-  return { productSnapshots };
+  return productSnapshots;
 };
 
 export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
@@ -247,6 +242,21 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 
   // Validation and snapshot creation
   const customSnapshots: ItemSnapshot[] = cart.map((item) => {
+    // Check for duplicates and extras/condiments quantity
+    const allSelectedIds = [
+      ...item.ingredients,
+      ...item.extras,
+      ...item.condiments,
+    ];
+
+    if (new Set(allSelectedIds).size !== allSelectedIds.length) {
+      throw createError(400, "Samma ingrediens kan inte väljas flera gånger");
+    }
+
+    if (item.extras.length > 3 || item.condiments.length > 2) {
+      throw createError(400, "För många tillval eller såser");
+    }
+
     // Validate base ingredients and sausages
     const baseIngredientsSnapshot = item.ingredients.map((ingredientId) => {
       const ingredient = ingredientMap.get(ingredientId);
@@ -369,7 +379,7 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
     };
   });
 
-  return { customSnapshots };
+  return customSnapshots;
 };
 
 // sequntially increases counter, resets each new day

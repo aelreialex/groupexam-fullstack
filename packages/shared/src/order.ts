@@ -43,7 +43,7 @@ export const orderItemSchema = z.object({
 });
 
 export const customOrderItemSchema = z.object({
-  type: z.literal("custom"),
+  type: z.literal("custom", "Ogiltig produkttyp"),
   name: z.string().min(1),
   quantity: z.number().int().min(1).max(10).default(1),
   ingredients: z.array(z.string()).min(1),
