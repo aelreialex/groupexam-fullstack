@@ -3,6 +3,7 @@ import {
   type Product,
   type Ingredient,
   GeneratedDish,
+  CreateAdminProduct,
 } from "@app/shared";
 import "../models/ingredient.model";
 import ProductModel from "../models/product.model";
@@ -56,4 +57,42 @@ export const getIngredientsById = async (
   }
 
   return result;
+};
+
+export const createProduct = async (
+  productData: CreateAdminProduct,
+): Promise<Product | null> => {
+  // Collect all unique ingredient IDs for database lookup
+  const ingredientIds = [
+    ...new Set([
+      ...productData.ingredients,
+      ...productData.extras,
+      ...productData.condiments,
+    ]),
+  ];
+
+  const ingredients = await IngredientModel.find({
+    _id: { $in: ingredientIds },
+    inStock: true,
+  }).lean();
+
+  // Calculate prices
+  const price = ingredients.reduce(
+    (sum, ingredient) => sum + ingredient.price,
+    0,
+  );
+
+  const product = await ProductModel.create({
+    ...productData,
+    price,
+  });
+  console.log(product);
+
+  const populatedProduct = await ProductModel.findById(product._id)
+    .populate("ingredients")
+    .populate("extras")
+    .populate("condiments")
+    .lean<Product>();
+
+  return populatedProduct;
 };
