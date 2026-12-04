@@ -1,11 +1,12 @@
 import { Button } from "@app/button";
-import type { MockOrder } from "./testdata";
+import type { Order } from "@app/shared";
 
 type OrderCardProps = {
-  order: MockOrder;
+  order: Order;
+  onNextStatus: () => void;
 };
 
-export function OrderCard({ order }: OrderCardProps) {
+export function OrderCard({ order, onNextStatus }: OrderCardProps) {
   const buttonText = () => {
     if (order.status === "pending") {
       return "Börja tillaga";
@@ -86,7 +87,7 @@ export function OrderCard({ order }: OrderCardProps) {
           <span className="font-bold">{order.price} kr</span>
         </div>
 
-        <Button>{buttonText()}</Button>
+        <Button onClick={onNextStatus}>{buttonText()}</Button>
       </section>
     </article>
   );

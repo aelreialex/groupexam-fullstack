@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Counter } from '@app/counter';
-import type { CartItem } from '../../core/cart/cart.types';
+import type { CartItem, CustomCartItem } from '../../core/cart/cart.types';
 import { getUnitPrice } from '../../core/cart/cart.utils';
 import {
 	MAX_DRINK_QUANTITY,
@@ -8,7 +8,7 @@ import {
 } from '../../core/cart/cart.constants';
 
 type CartItemRowProps = {
-	item: CartItem;
+	item: CartItem | CustomCartItem;
 	onQuantityChange: (id: string, quantity: number) => void;
 	children?: ReactNode;
 	showRemove?: boolean;
@@ -20,16 +20,18 @@ export function CartItemRow({
 	children,
 	showRemove = false,
 }: CartItemRowProps) {
-	const selectedIngredients = [
-		...item.selectedExtras,
-		...item.selectedCondiments,
-	];
+	const name = 'dish' in item ? item.dish.name : item.product.name;
+
+	const selectedIngredients =
+		'dish' in item
+			? [...item.dish.ingredients, ...item.dish.extras, ...item.dish.condiments]
+			: [...item.selectedExtras, ...item.selectedCondiments];
 
 	return (
 		<li className='py-4'>
 			<div className='flex items-center justify-between gap-4 '>
 				<div className='min-w-0'>
-					<h3 className='font-semibold'>{item.product.name}</h3>
+					<h3 className='font-semibold'>{name}</h3>
 
 					{selectedIngredients.map((ingredient) => (
 						<p key={ingredient._id} className='text-sm text-text-seconday'>
@@ -47,7 +49,7 @@ export function CartItemRow({
 						value={item.quantity}
 						onChange={(quantity) => onQuantityChange(item.id, quantity)}
 						max={
-							item.product.category === 'drink'
+							'product' in item && item.product.category === 'drink'
 								? MAX_DRINK_QUANTITY
 								: MAX_MEAL_QUANTITY
 						}

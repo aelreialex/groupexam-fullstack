@@ -16,7 +16,9 @@ export function Header({ onOpenCart, cartQuantity }: HeaderProps) {
           mx-auto grid max-w-6xl grid-cols-2 items-center gap-4
           px-4 py-2 sm:grid-cols-3
         `}>
+				<NavLink to='/'>
 				<img src={logo} alt='Nisses Korvmoj' className='w-32' />
+				</NavLink>
 
 				<div className='col-start-2 flex justify-end sm:col-start-3'>
 					<Button
