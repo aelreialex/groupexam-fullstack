@@ -1,5 +1,10 @@
 import type { Order, OrderStatus } from "./order";
 
+export const SOCKET_NAMESPACES = {
+	STAFF: "/staff",
+	ORDERS: "/orders",
+};
+
 export interface OrderStatusUpdate {
 	orderId: string;
 	orderNumber: number;
