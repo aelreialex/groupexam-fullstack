@@ -11,6 +11,7 @@ import menuRouter from './routes/menu.route';
 import ordersRouter from './routes/orders.route';
 import userRouter from './routes/user.route';
 import { initSocket } from './socket';
+import { getActiveUserFromToken } from './services/auth.service';
 
 // config
 const test = process.env.CONNECTION_STRING;
@@ -51,7 +52,7 @@ const corsOptions: CorsOptions = {
 	credentials: true,
 };
 
-initSocket(httpServer, corsOptions);
+initSocket(httpServer, corsOptions, getActiveUserFromToken);
 
 // middlewares
 app.use(cookieParser());
