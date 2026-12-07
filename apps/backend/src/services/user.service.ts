@@ -2,6 +2,7 @@ import User from '../models/user.model';
 import mongoose from 'mongoose';
 import createError from 'http-errors';
 import type { UpdateUser } from '@app/shared';
+import { disconnectStaffUser } from '../socket';
 // import type { RegisterRequestBody } from "../controllers/auth.controller"
 
 export const getUser = async (username: string) => {
@@ -23,8 +24,8 @@ export const updateUser = async (id: string, changes: UpdateUser) => {
 		throw createError(400, 'Ogiltigt användar-id.');
 	}
 
-	return await mongoose.connection.transaction(async (session) => {
-		// Gemensamt skrivsteg gör att samtidiga ändringar får en konflikt och transaktionen kan köras om.
+	const updatedUser = await mongoose.connection.transaction(async (session) => {
+		// Samtidiga ändringar får en konflikt och kan köras om.
 		await User.updateMany(
 			{ role: 'admin', isActive: true },
 			{ $inc: { __v: 1 } },
@@ -66,4 +67,14 @@ export const updateUser = async (id: string, changes: UpdateUser) => {
 			},
 		).select('_id username role isActive');
 	});
+
+	// Körs först när databastransaktionen har lycktas.
+	if (
+		updatedUser &&
+		(changes.isActive === false || changes.role !== undefined)
+	) {
+		disconnectStaffUser(updatedUser.username);
+	}
+
+	return updatedUser;
 };
