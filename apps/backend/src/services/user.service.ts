@@ -12,5 +12,5 @@ export const getUser = async (username: string) => {
 };
 
 export const getUsers = async () => {
-	return await User.find().select('_id username role');
+	return await User.find().select('_id username role isActive');
 };
