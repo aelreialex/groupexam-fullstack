@@ -74,7 +74,7 @@ export const getActiveUserFromToken = async (token: string) => {
 	const user = result.user;
 
 	if (!user) {
-		throw createError(403, 'Kontot finns inte längre.');
+		throw createError(401, 'Kontot finns inte längre.');
 	}
 
 	if (!user.isActive) {
