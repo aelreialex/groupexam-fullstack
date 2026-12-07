@@ -39,17 +39,17 @@ export const createProductSchema = z.object({
 export type Product = z.infer<typeof createProductSchema>;
 
 export const createAdminProductSchema = z.object({
+  price: z.number().int().min(0).optional(),
   name: z.string().min(2, "Name is required"),
   description: z.string().min(1).optional(),
   nisseQuote: z.string().min(5).optional(),
   image: z.string().optional(),
   category: productCategorySchema.optional(),
-  ingredients: z.array(z.string()),
-  extras: z.array(z.string()),
-  condiments: z.array(z.string()),
+  ingredients: z.array(z.string()).default([]),
+  extras: z.array(z.string()).default([]),
+  condiments: z.array(z.string()).default([]),
 
-  // Läggs på i backend, skickas inte med från frontend
-  onMenu: z.boolean().default(true),
+  onMenu: z.boolean().default(false),
   isLunch: z.boolean().default(false),
   inStock: z.boolean().default(true),
   sortOrder: z.number().int().min(0).default(0),

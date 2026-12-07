@@ -24,19 +24,18 @@ export const getMenu = async (
 
 export const createProduct = async (
   req: Request,
-  res: Response<ApiResponse<Product | null>>,
+  res: Response<ApiResponse<Product>>,
   _next: NextFunction,
 ) => {
   const body: CreateAdminProduct = req.body;
-  console.log(body);
+
   const validatedBody = createAdminProductSchema.parse(body);
-  console.log(validatedBody);
 
   const result = await menuService.createProduct(validatedBody);
 
   return res.json({
     success: true,
-    message: "Lyckat anrop",
+    message: "Produkten skapades!",
     data: result,
   });
 };
