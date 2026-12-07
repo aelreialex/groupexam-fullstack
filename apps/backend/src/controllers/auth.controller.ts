@@ -1,3 +1,4 @@
+import type { ApiResponse } from '@app/shared';
 import { Request, Response, NextFunction } from 'express';
 import * as authService from '../services/auth.service';
 
@@ -41,7 +42,7 @@ export const registerUser = async (
 
 export const loginUser = async (
 	req: Request<{}, {}, LoginRequestBody>,
-	res: Response,
+	res: Response<ApiResponse<{ username: string; role: 'staff' | 'admin' }>>,
 	_next: NextFunction,
 ): Promise<void> => {
 	// if (!req.body.username || !req.body.password) {
@@ -68,6 +69,10 @@ export const loginUser = async (
 	res.status(200).json({
 		success: true,
 		message: 'Logged in successfully',
+		data: {
+			username: result.username,
+			role: result.role,
+		},
 	});
 };
 

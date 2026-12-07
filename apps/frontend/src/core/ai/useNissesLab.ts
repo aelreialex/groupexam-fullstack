@@ -6,14 +6,13 @@ export function useNissesLab() {
 	const [dish, setDish] = useState<ValidatedGeneratedDish | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string>();
-	const [lastMessage, setLastMessage] = useState('');
+	const [lastGeneratedMessage, setLastGeneratedMessage] = useState('');
 
 	async function handleGenerate(message: string) {
 		const trimmedMessage = message.trim();
 
 		if (!trimmedMessage || isLoading) return;
 
-		setLastMessage(trimmedMessage);
 		setIsLoading(true);
 		setError(undefined);
 		setDish(null);
@@ -21,6 +20,7 @@ export function useNissesLab() {
 		try {
 			const generatedDish = await generateDish(trimmedMessage);
 			setDish(generatedDish);
+			setLastGeneratedMessage(trimmedMessage);
 		} catch (error) {
 			setError(
 				error instanceof Error
@@ -32,8 +32,10 @@ export function useNissesLab() {
 		}
 	}
 
-	function handleRegenerate() {
-		return handleGenerate(lastMessage);
+	function resetDish() {
+		setDish(null);
+		setLastGeneratedMessage('');
+		setError(undefined);
 	}
 
 	return {
@@ -41,6 +43,7 @@ export function useNissesLab() {
 		isLoading,
 		error,
 		handleGenerate,
-		handleRegenerate,
+		lastGeneratedMessage,
+		resetDish,
 	};
 }

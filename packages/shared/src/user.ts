@@ -17,7 +17,8 @@ export const createUserSchema = z.object({
 	role: z.enum(['staff', 'admin']).default('staff'),
 });
 
-export type User = z.infer<typeof createUserSchema> & {
+export type CreateUser = z.infer<typeof createUserSchema>;
+export type User = CreateUser & {
 	isActive: boolean;
 };
 

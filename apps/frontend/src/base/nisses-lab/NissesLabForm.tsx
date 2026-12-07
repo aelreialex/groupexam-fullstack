@@ -4,10 +4,17 @@ import { Button } from '@app/button';
 type NissesLabFormProps = {
 	isLoading: boolean;
 	onGenerate: (message: string) => void;
+	lastGeneratedMessage: string;
 };
 
-export function NissesLabForm({ isLoading, onGenerate }: NissesLabFormProps) {
+export function NissesLabForm({
+	isLoading,
+	onGenerate,
+	lastGeneratedMessage,
+}: NissesLabFormProps) {
 	const [message, setMessage] = useState('');
+	const isGenerateDisabled =
+		isLoading || !message.trim() || message.trim() === lastGeneratedMessage;
 
 	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -15,6 +22,7 @@ export function NissesLabForm({ isLoading, onGenerate }: NissesLabFormProps) {
 		const trimmedMessage = message.trim();
 
 		if (!trimmedMessage || isLoading) return;
+		if (isGenerateDisabled) return;
 
 		onGenerate(trimmedMessage);
 	}
@@ -42,10 +50,7 @@ export function NissesLabForm({ isLoading, onGenerate }: NissesLabFormProps) {
             focus-visible:outline-border-strong'
 			/>
 
-			<Button
-				type='submit'
-				disabled={isLoading || !message.trim()}
-				className='w-full'>
+			<Button type='submit' disabled={isGenerateDisabled} className='w-full'>
 				Låt Nisse välja!
 			</Button>
 		</form>

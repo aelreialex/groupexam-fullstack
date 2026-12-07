@@ -58,6 +58,8 @@ export const loginUser = async (user: LoginRequestBody) => {
 	return {
 		success: true,
 		message: 'Logged in',
+		username: existingUser.user.username,
+		role: existingUser.user.role,
 		token,
 	};
 };

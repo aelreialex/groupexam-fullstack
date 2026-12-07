@@ -1,12 +1,17 @@
 import type { Order, OrderStatus } from "./order";
 
+export const SOCKET_NAMESPACES = {
+	STAFF: "/staff",
+	ORDERS: "/orders",
+};
+
 export interface OrderStatusUpdate {
 	orderId: string;
 	orderNumber: number;
 	status: OrderStatus;
 }
 
-// rvents emitted on "/staff"
+// events emitted on "/staff"
 export interface StaffServerToClientEvents {
 	"order:new": (order: Order) => void;
 	"order:updated": (order: Order) => void;
