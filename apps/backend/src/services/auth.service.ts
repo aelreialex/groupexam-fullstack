@@ -5,7 +5,8 @@ import type {
 } from '../controllers/auth.controller';
 import * as userService from '../services/user.service';
 import { hashPassword, matchPassword } from '../utils/bcrypt.utils';
-import { signToken } from '../utils/jwt.utils';
+import { signToken, verifyToken } from '../utils/jwt.utils';
+import { authenticatedUserSchema } from '@app/shared';
 import createError from 'http-errors';
 
 export const registerUser = async (user: RegisterRequestBody) => {
@@ -58,5 +59,30 @@ export const loginUser = async (user: LoginRequestBody) => {
 		success: true,
 		message: 'Logged in',
 		token,
+	};
+};
+
+export const getActiveUserFromToken = async (token: string) => {
+	const payload = verifyToken(token);
+	const parsed = authenticatedUserSchema.safeParse(payload);
+
+	if (!parsed.success) {
+		throw createError(401, 'Ogiltiga användaruppgifter i token.');
+	}
+
+	const result = await userService.getUser(parsed.data.username);
+	const user = result.user;
+
+	if (!user) {
+		throw createError(403, 'Kontot finns inte längre.');
+	}
+
+	if (!user.isActive) {
+		throw createError(403, 'Ditt konto är inaktiverat.');
+	}
+
+	return {
+		username: user.username,
+		role: user.role,
 	};
 };
