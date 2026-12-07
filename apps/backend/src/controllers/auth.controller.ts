@@ -1,7 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import * as authService from '../services/auth.service';
-import { authenticatedUserSchema } from '@app/shared';
-import { verifyToken } from '../utils/jwt.utils';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -73,7 +71,11 @@ export const loginUser = async (
 	});
 };
 
-export const getCurrentUser = (req: Request, res: Response): void => {
+export const getCurrentUser = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+): Promise<void> => {
 	res.setHeader('Cache-Control', 'no-store');
 
 	const token = req.cookies?.token;
@@ -87,26 +89,14 @@ export const getCurrentUser = (req: Request, res: Response): void => {
 	}
 
 	try {
-		const payload = verifyToken(token);
-		const result = authenticatedUserSchema.safeParse(payload);
-
-		if (!result.success) {
-			res.status(401).json({
-				success: false,
-				message: 'Inloggningen innehåller ogiltiga användaruppgifter.',
-			});
-			return;
-		}
+		const user = await authService.getActiveUserFromToken(token);
 
 		res.json({
 			success: true,
-			data: result.data,
+			data: user,
 		});
-	} catch {
-		res.status(401).json({
-			successs: false,
-			message: 'Din inloggning är ogiltig eller har gått ut.',
-		});
+	} catch (error) {
+		next(error);
 	}
 };
 
