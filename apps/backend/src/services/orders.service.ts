@@ -1,6 +1,6 @@
-import ProductModel from "../models/product.model";
-import IngredientModel from "../models/ingredient.model";
-import { CounterModel } from "../models/counter.model";
+import ProductModel from '../models/product.model';
+import IngredientModel from '../models/ingredient.model';
+import { CounterModel } from '../models/counter.model';
 import {
 	type OrderStatus,
 	type CreateOrder,
@@ -9,12 +9,12 @@ import {
 	type ItemSnapshot,
 	type Order,
 	type PaymentStatus,
-} from "@app/shared";
-import createError from "http-errors";
-import Stripe from "stripe";
-import { Types } from "mongoose";
-import OrderModel from "../models/order.model";
-import { emitNewOrder, emitOrderUpdated } from "../socket";
+} from '@app/shared';
+import createError from 'http-errors';
+import Stripe from 'stripe';
+import { Types } from 'mongoose';
+import OrderModel from '../models/order.model';
+import { emitNewOrder, emitOrderUpdated } from '../socket';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -26,7 +26,7 @@ export const createOrder = async (body: CreateOrder) => {
 
 	// initiate stripe session
 	const session = await stripe.checkout.sessions.create({
-		mode: "payment",
+		mode: 'payment',
 		name_collection: {
 			individual: {
 				enabled: true,
@@ -35,7 +35,7 @@ export const createOrder = async (body: CreateOrder) => {
 		line_items: cartSnapshot.map((item) => ({
 			quantity: item.quantity,
 			price_data: {
-				currency: "sek",
+				currency: 'sek',
 				unit_amount: item.itemPrice * 100,
 				product_data: {
 					name: item.name,
@@ -50,7 +50,7 @@ export const createOrder = async (body: CreateOrder) => {
 	});
 
 	if (!session.url) {
-		throw createError(500, "Kunde inte skapa betalningssession");
+		throw createError(500, 'Kunde inte skapa betalningssession');
 	}
 
 	// write order to db
@@ -61,8 +61,8 @@ export const createOrder = async (body: CreateOrder) => {
 		orderNumber,
 		price: totalOrderPrice,
 		cart: cartSnapshot,
-		status: "pending",
-		paymentStatus: "unpaid",
+		status: 'pending',
+		paymentStatus: 'unpaid',
 		stripeSessionId: session.id,
 		stripeCheckoutURL: session.url,
 	});
@@ -73,8 +73,8 @@ export const createOrder = async (body: CreateOrder) => {
 
 // function to capture the exact history of the product/ingredients/price etc at the point of purchase
 export const createCartSnapshot = async (body: CreateOrder) => {
-	const productCart = body.cart.filter((item) => item.type === "product");
-	const customCart = body.cart.filter((item) => item.type === "custom");
+	const productCart = body.cart.filter((item) => item.type === 'product');
+	const customCart = body.cart.filter((item) => item.type === 'custom');
 
 	const [productSnapshots, customSnapshots] = await Promise.all([
 		createProductSnapshot(productCart),
@@ -102,9 +102,7 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
 	// using flatMap to remove nested arrays in to a clean array of strings
 	const ingredientIds = [
 		...new Set([
-			...products.flatMap((p) =>
-				p.ingredients.map((id) => id.toString()),
-			),
+			...products.flatMap((p) => p.ingredients.map((id) => id.toString())),
 			...cart.flatMap((i) => [...i.extras, ...i.condiments]),
 		]),
 	];
@@ -116,28 +114,21 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
 	// using map for instant lookups with .get() instead of .find()
 	// ["id", {the full object without id}],[...]
 	const productMap = new Map(products.map((p) => [p._id.toString(), p]));
-	const ingredientMap = new Map(
-		ingredients.map((i) => [i._id.toString(), i]),
-	);
+	const ingredientMap = new Map(ingredients.map((i) => [i._id.toString(), i]));
 
 	// validation and snapshot creation
 	const productSnapshots: ItemSnapshot[] = cart.map((item) => {
 		const product = productMap.get(item.productId);
 
 		if (!product || !product.onMenu) {
-			throw createError(
-				404,
-				`Produkt med ID: ${item.productId} hittades inte`,
-			);
+			throw createError(404, `Produkt med ID: ${item.productId} hittades inte`);
 		}
 
 		if (!product.inStock) {
 			throw createError(404, `${product.name} finns inte i lager`);
 		}
 
-		const allowedExtraIds = new Set(
-			product.extras.map((id) => id.toString()),
-		);
+		const allowedExtraIds = new Set(product.extras.map((id) => id.toString()));
 		const allowedCondimentIds = new Set(
 			product.condiments.map((id) => id.toString()),
 		);
@@ -175,10 +166,7 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
 			const extra = ingredientMap.get(extraId);
 
 			if (!extra || !allowedExtraIds.has(extraId)) {
-				throw createError(
-					400,
-					`Ogiltigt tillval för ${validProduct.name}`,
-				);
+				throw createError(400, `Ogiltigt tillval för ${validProduct.name}`);
 			}
 
 			if (!extra.inStock) {
@@ -218,7 +206,7 @@ export const createProductSnapshot = async (cart: OrderItem[]) => {
 		const totalItemPrice = itemPrice * item.quantity;
 
 		return {
-			type: "product",
+			type: 'product',
 			productId: validProduct._id.toString(),
 			name: validProduct.name,
 			basePrice: validProduct.price,
@@ -251,9 +239,7 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 	}).lean();
 
 	// Create map for quick lookups
-	const ingredientMap = new Map(
-		ingredients.map((i) => [i._id.toString(), i]),
-	);
+	const ingredientMap = new Map(ingredients.map((i) => [i._id.toString(), i]));
 
 	// Validation and snapshot creation
 	const customSnapshots: ItemSnapshot[] = cart.map((item) => {
@@ -265,14 +251,11 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 		];
 
 		if (new Set(allSelectedIds).size !== allSelectedIds.length) {
-			throw createError(
-				400,
-				"Samma ingrediens kan inte väljas flera gånger",
-			);
+			throw createError(400, 'Samma ingrediens kan inte väljas flera gånger');
 		}
 
 		if (item.extras.length > 3 || item.condiments.length > 2) {
-			throw createError(400, "För många tillval eller såser");
+			throw createError(400, 'För många tillval eller såser');
 		}
 
 		// Validate base ingredients and sausages
@@ -294,7 +277,7 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 				throw createError(409, `${ingredient.name} är slut i lager`);
 			}
 
-			if (!["base", "sausage"].includes(ingredient.role)) {
+			if (!['base', 'sausage'].includes(ingredient.role)) {
 				throw createError(
 					400,
 					`${ingredient.name} har en ogiltig ingrediensroll`,
@@ -310,17 +293,17 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 
 		// Validate that the dish has exactly one base and at least one sausage
 		const baseCount = item.ingredients.filter(
-			(id) => ingredientMap.get(id)?.role === "base",
+			(id) => ingredientMap.get(id)?.role === 'base',
 		).length;
 
 		const sausageCount = item.ingredients.filter(
-			(id) => ingredientMap.get(id)?.role === "sausage",
+			(id) => ingredientMap.get(id)?.role === 'sausage',
 		).length;
 
 		if (baseCount !== 1 || sausageCount < 1) {
 			throw createError(
 				400,
-				"En specialbeställning måste innehålla exakt en bas och minst en korv",
+				'En specialbeställning måste innehålla exakt en bas och minst en korv',
 			);
 		}
 
@@ -328,15 +311,12 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 		const extrasSnapshot = item.extras.map((extraId) => {
 			const extra = ingredientMap.get(extraId);
 
-			if (!extra || extra.role !== "topping") {
+			if (!extra || extra.role !== 'topping') {
 				throw createError(400, `Ogiltigt tillval: ${extraId}`);
 			}
 
 			if (!extra.isCustomizable) {
-				throw createError(
-					400,
-					`${extra.name} kan inte användas som tillval`,
-				);
+				throw createError(400, `${extra.name} kan inte användas som tillval`);
 			}
 
 			if (!extra.inStock) {
@@ -354,15 +334,12 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 		const condimentsSnapshot = item.condiments.map((condimentId) => {
 			const condiment = ingredientMap.get(condimentId);
 
-			if (!condiment || condiment.role !== "condiment") {
+			if (!condiment || condiment.role !== 'condiment') {
 				throw createError(400, `Ogiltig sås: ${condimentId}`);
 			}
 
 			if (!condiment.isCustomizable) {
-				throw createError(
-					400,
-					`${condiment.name} kan inte användas som sås`,
-				);
+				throw createError(400, `${condiment.name} kan inte användas som sås`);
 			}
 
 			if (!condiment.inStock) {
@@ -391,7 +368,7 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 		const totalItemPrice = itemPrice * item.quantity;
 
 		return {
-			type: "custom",
+			type: 'custom',
 			name: item.name,
 			basePrice,
 			quantity: item.quantity,
@@ -408,14 +385,14 @@ export const createCustomSnapshot = async (cart: CustomOrderItem[]) => {
 
 // sequntially increases counter, resets each new day
 export const getNextOrderNumber = async (): Promise<number> => {
-	const today = new Date().toLocaleDateString("sv-SE");
+	const today = new Date().toLocaleDateString('sv-SE');
 
 	const counter = await CounterModel.findOneAndUpdate(
 		{ _id: `orders-${today}` },
 		//increases with 1
 		{ $inc: { seq: 1 } },
 		//returns the new and updated value
-		{ returnDocument: "after", upsert: true },
+		{ returnDocument: 'after', upsert: true },
 	);
 
 	return counter.seq;
@@ -437,7 +414,7 @@ export const getOrders = async (
 
 	if (status) {
 		const statusList = status
-			.split(",")
+			.split(',')
 			.map((item) => item.trim())
 			.filter(Boolean) as OrderStatus[];
 
@@ -448,7 +425,7 @@ export const getOrders = async (
 
 	if (paymentStatus) {
 		const paymentList = paymentStatus
-			.split(",")
+			.split(',')
 			.map((item) => item.trim())
 			.filter(Boolean) as PaymentStatus[];
 
@@ -473,27 +450,42 @@ export const confirmOrder = async (
 	const order = await OrderModel.findById(orderId);
 
 	if (!order) {
-		throw createError(404, "Order kunde inte hittas");
+		throw createError(404, 'Order kunde inte hittas');
 	}
-	if (order.paymentStatus === "paid") {
+	if (order.paymentStatus === 'paid') {
 		return formatOrder(order);
 	}
 
 	// fetch session and make some basic checks
-	const session = await stripe.checkout.sessions.retrieve(sessionId);
+	const session = await stripe.checkout.sessions.retrieve(sessionId, {
+		expand: ['payment_intent.latest_charge'],
+	});
 
-	if (session.payment_status !== "paid") {
-		throw createError(400, "Betalningen är inte genomförd");
+	if (session.payment_status !== 'paid') {
+		throw createError(400, 'Betalningen är inte genomförd');
 	}
 
 	if (session.metadata?.orderId !== order._id.toString()) {
-		throw createError(400, "Ogiltlig betalningssession för denna order");
+		throw createError(400, 'Ogiltlig betalningssession för denna order');
 	}
 
+	const paymentIntent = session.payment_intent;
+
+	const charge =
+		paymentIntent && typeof paymentIntent !== 'string'
+			? paymentIntent.latest_charge
+			: undefined;
+
+	const paymentMethod =
+		charge && typeof charge !== 'string'
+			? charge.payment_method_details?.type
+			: undefined;
+
 	// update order
-	order.paymentStatus = "paid";
-	order.customerName = session.customer_details?.name || "Gäst";
+	order.paymentStatus = 'paid';
+	order.customerName = session.customer_details?.name || 'Gäst';
 	order.customerEmail = session.customer_details?.email || undefined;
+	order.paymentMethod = paymentMethod;
 
 	await order.save();
 
@@ -511,7 +503,7 @@ export const changeOrderStatus = async (
 	const order = await OrderModel.findById(orderId);
 
 	if (!order) {
-		throw createError(404, "Order kunde inte hittas");
+		throw createError(404, 'Order kunde inte hittas');
 	}
 
 	order.status = orderStatus;

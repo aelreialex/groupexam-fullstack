@@ -5,6 +5,13 @@ type ConfirmationOrder = Pick<
 	'orderNumber' | 'customerName' | 'cart' | 'price' | 'paymentStatus'
 >;
 
+const paymentMethodLabels: Record<string, string> = {
+	card: 'Kort',
+	link: 'Link',
+	klarna: 'Klarna',
+	swish: 'Swish',
+};
+
 export function formatOrderConfirmation(
 	order: ConfirmationOrder,
 	paymentMethod: string,
@@ -48,7 +55,7 @@ export function formatOrderConfirmation(
 		'',
 		`Totalt: ${formatPrice(order.price)}`,
 		'Betalstatus: Betald',
-		`Betalsätt: ${paymentMethod}`,
+		`Betalsätt: ${paymentMethodLabels[paymentMethod] ?? paymentMethod}`,
 		'',
 		'Tack för din beställning!',
 		'Nisses Korvmoj',
