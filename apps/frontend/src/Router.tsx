@@ -2,37 +2,39 @@ import {
 	createBrowserRouter,
 	RouterProvider,
 	redirect,
-} from 'react-router-dom';
+} from "react-router-dom";
 
-import CustomerLayout from './layouts/CustomerLayout';
-import StaffLayout from './layouts/StaffLayout';
+import CustomerLayout from "./layouts/CustomerLayout";
+import {
+	ProtectedStaffLayout,
+	RequireAdmin,
+	PublicStaffLayout,
+} from "./layouts/StaffLayout";
 
-import { getCurrentUser } from '@app/auth';
-import { HomePage } from '@app/home-page';
-import { MenuPage } from '@app/menu-page';
-import { CheckoutPage } from '@app/checkout-page';
-import { PaymentResultPage } from '@app/payment-result-page';
-import { StaffPage } from '@app/staff-page';
-import { StaffOrdersPage } from '@app/staff-orders-page';
-import { AdminPage } from '@app/admin-page';
+import { getCurrentUser } from "@app/auth";
+import { HomePage } from "@app/home-page";
+import { MenuPage } from "@app/menu-page";
+import { CheckoutPage } from "@app/checkout-page";
+import { PaymentResultPage } from "@app/payment-result-page";
+import { StaffPage } from "@app/staff-page";
+import { StaffOrdersPage } from "@app/staff-orders-page";
+import { AdminPage } from "@app/admin-page";
 
-async function adminLoader() {
+// react loader, runs async functions before rendering begins
+// guards our auth paths and redirects to login page on fail
+const staffLoader = async () => {
 	const user = await getCurrentUser();
 
 	if (!user) {
-		return redirect('/staff');
-	}
-
-	if (user.role !== 'admin') {
-		return redirect('/staff/orders');
+		return redirect("/staff");
 	}
 
 	return user;
-}
+};
 
 const router = createBrowserRouter([
 	{
-		path: '/',
+		path: "/",
 		element: <CustomerLayout />,
 		children: [
 			{
@@ -40,15 +42,15 @@ const router = createBrowserRouter([
 				element: <HomePage />,
 			},
 			{
-				path: '/menu',
+				path: "/menu",
 				element: <MenuPage />,
 			},
 			{
-				path: '/checkout',
+				path: "/checkout",
 				element: <CheckoutPage />,
 			},
 			{
-				path: '/order/:orderId',
+				path: "/order/:orderId",
 				element: <PaymentResultPage />,
 			},
 			// {
@@ -58,21 +60,35 @@ const router = createBrowserRouter([
 		],
 	},
 	{
-		path: '/staff',
-		element: <StaffLayout />,
+		path: "/staff",
 		children: [
+			// login page
 			{
-				index: true,
-				element: <StaffPage />,
+				element: <PublicStaffLayout />,
+				children: [{ index: true, element: <StaffPage /> }],
 			},
+			// staff + admin see these
 			{
-				path: 'orders',
-				element: <StaffOrdersPage />,
-			},
-			{
-				path: 'admin',
-				loader: adminLoader,
-				element: <AdminPage />,
+				// the loader itself, children has access to the data with useLoaderData()
+				loader: staffLoader,
+				element: <ProtectedStaffLayout />,
+				children: [
+					{
+						path: "orders",
+						element: <StaffOrdersPage />,
+					},
+					// admin only, using the RequireAdmin as a middleware (since it's not returning any html) and setting the actual element to be displayed as a child with index true
+					{
+						path: "admin",
+						element: <RequireAdmin />,
+						children: [
+							{
+								index: true,
+								element: <AdminPage />,
+							},
+						],
+					},
+				],
 			},
 		],
 	},
