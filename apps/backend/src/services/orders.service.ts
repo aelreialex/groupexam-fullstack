@@ -15,6 +15,7 @@ import Stripe from 'stripe';
 import { Types } from 'mongoose';
 import OrderModel from '../models/order.model';
 import { emitNewOrder, emitOrderUpdated } from '../socket';
+import { sendOrderConfirmation } from './orderConfirmation.service';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -453,6 +454,7 @@ export const confirmOrder = async (
 		throw createError(404, 'Order kunde inte hittas');
 	}
 	if (order.paymentStatus === 'paid') {
+		await trySendOrderConfirmation(order);
 		return formatOrder(order);
 	}
 
@@ -493,7 +495,9 @@ export const confirmOrder = async (
 
 	emitNewOrder(formattedOrder);
 
-	return formattedOrder;
+	await trySendOrderConfirmation(order);
+
+	return formatOrder(order);
 };
 
 export const changeOrderStatus = async (
@@ -523,3 +527,20 @@ const formatOrder = (order: OrderDocument): Order => {
 	const { __v, _id, ...cleanOrder } = order.toJSON();
 	return { ...cleanOrder, _id: _id.toString() } as unknown as Order;
 };
+
+async function trySendOrderConfirmation(order: OrderDocument) {
+	if (order.paymentStatus !== 'paid' || order.confirmationEmailSentAt) {
+		return;
+	}
+
+	try {
+		await sendOrderConfirmation(formatOrder(order));
+
+		order.confirmationEmailSentAt = new Date().toISOString();
+		await order.save();
+	} catch {
+		console.error(
+			`Orderbekräftelsen kunde inte skickas eller registreras för order ${order._id}`,
+		);
+	}
+}
