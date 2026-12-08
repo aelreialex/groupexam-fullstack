@@ -4,6 +4,7 @@ import {
   type Ingredient,
   GeneratedDish,
   CreateAdminProduct,
+  UpdateAdminProduct,
 } from "@app/shared";
 import "../models/ingredient.model";
 import ProductModel from "../models/product.model";
@@ -211,4 +212,75 @@ export const createMeal = async (
   }
 
   return populatedProduct;
+};
+
+export const updateProduct = async (
+  updateData: UpdateAdminProduct,
+  productId: string,
+) => {
+  // Get product
+  const product = await ProductModel.findById(productId);
+
+  if (!product) throw createError(404, "Kunde inte hitta produkt");
+
+  let update;
+
+  if (product.category === "meal") {
+    update = await updateMeal(updateData, productId);
+  } else if (product.category === "drink") {
+    update = await updateDrink(updateData, productId);
+  } else {
+    throw createError(400, "Ogiltig kategori");
+  }
+
+  return update;
+};
+
+export const updateMeal = async (
+  updateData: UpdateAdminProduct,
+  productId: string,
+) => {
+  // Remove price from updates
+  const { price, ...updateFields } = updateData;
+
+  // Write updates to db
+  const updatedProduct = await ProductModel.findByIdAndUpdate(
+    productId,
+    updateFields,
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  if (!updatedProduct) throw createError(404, "Kunde inte hitta maträtt");
+
+  return true;
+};
+
+export const updateDrink = async (
+  updateData: UpdateAdminProduct,
+  productId: string,
+) => {
+  // Write updates to db
+  const updatedProduct = await ProductModel.findByIdAndUpdate(
+    productId,
+    updateData,
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  if (!updatedProduct) throw createError(404, "Kunde inte hitta dryck");
+
+  return true;
+};
+
+export const deleteProduct = async (productId: string) => {
+  const deletedProduct = await ProductModel.findByIdAndDelete(productId);
+
+  if (!deletedProduct) throw createError(404, "Kunde inte hitta produkt");
+
+  return true;
 };

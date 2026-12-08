@@ -56,3 +56,18 @@ export const createAdminProductSchema = z.object({
 });
 
 export type CreateAdminProduct = z.infer<typeof createAdminProductSchema>;
+
+export const updateAdminProductSchema = z.object({
+  price: z.number().int().min(0).optional(),
+  name: z.string().min(2).optional(),
+  description: z.string().min(1).optional(),
+  nisseQuote: z.string().min(5).optional(),
+  image: z.string().optional(),
+
+  onMenu: z.boolean().optional(),
+  isLunch: z.boolean().optional(),
+  inStock: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).optional(),
+});
+
+export type UpdateAdminProduct = z.infer<typeof updateAdminProductSchema>;

@@ -4,6 +4,8 @@ import {
   CreateAdminProduct,
   createAdminProductSchema,
   Product,
+  UpdateAdminProduct,
+  updateAdminProductSchema,
   type Menu,
 } from "@app/shared";
 import { type ApiResponse } from "@app/shared";
@@ -29,13 +31,42 @@ export const createProduct = async (
 ) => {
   const body: CreateAdminProduct = req.body;
 
-  const validatedBody = createAdminProductSchema.parse(body);
-
-  const result = await menuService.createProduct(validatedBody);
+  const result = await menuService.createProduct(body);
 
   return res.json({
     success: true,
     message: "Produkten skapades!",
     data: result,
+  });
+};
+
+export const updateProduct = async (
+  req: Request<{ id: string }>,
+  res: Response<ApiResponse<null>>,
+  _next: NextFunction,
+) => {
+  const productId = req.params.id;
+  const body: UpdateAdminProduct = req.body;
+
+  await menuService.updateProduct(body, productId);
+
+  return res.json({
+    success: true,
+    message: "Produkten uppdaterades!",
+  });
+};
+
+export const deleteProduct = async (
+  req: Request<{ id: string }>,
+  res: Response<ApiResponse<null>>,
+  _next: NextFunction,
+) => {
+  const productId = req.params.id;
+
+  await menuService.deleteProduct(productId);
+
+  return res.json({
+    success: true,
+    message: "Produkten raderades!",
   });
 };
