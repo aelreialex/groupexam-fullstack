@@ -17,7 +17,10 @@ export const createUserSchema = z.object({
 	role: z.enum(['staff', 'admin']).default('staff'),
 });
 
-export type User = z.infer<typeof createUserSchema>;
+export type CreateUser = z.infer<typeof createUserSchema>;
+export type User = CreateUser & {
+	isActive: boolean;
+};
 
 export const loginUserSchema = z.object({
 	username: z
@@ -34,3 +37,14 @@ export const authenticatedUserSchema = z.object({
 });
 
 export type AuthenticatedUser = z.infer<typeof authenticatedUserSchema>;
+
+export const updateUserSchema = z
+	.strictObject({
+		role: z.enum(['staff', 'admin']).optional(),
+		isActive: z.boolean().optional(),
+	})
+	.refine((data) => data.role !== undefined || data.isActive !== undefined, {
+		message: 'Ange role eller isActive för att uppdatera användaren.',
+	});
+
+export type UpdateUser = z.infer<typeof updateUserSchema>;
