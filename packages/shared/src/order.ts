@@ -99,6 +99,7 @@ export const orderSchema = z.object({
 	status: orderStatusSchema,
 	paymentStatus: paymentStatusSchema,
 	paymentMethod: z.string().optional(),
+	confirmationEmailSentAt: z.string().optional(),
 	stripeSessionId: z.string(),
 	stripeCheckoutURL: z.string(),
 	createdAt: z.string(),
