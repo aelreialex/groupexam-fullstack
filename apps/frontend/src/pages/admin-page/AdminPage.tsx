@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { type AuthenticatedUser } from "@app/shared";
 import { IngredientStock } from "./IngredientStock";
-import { AdminNavigation } from "./AdminNavigation";
 import { AdminOverview } from "./AdminOverview";
 import { StaffPreview } from "./StaffPreview";
 
@@ -14,8 +13,7 @@ export function AdminPage() {
 	const user = useOutletContext<AuthenticatedUser>();
 	const [isAddingStaff, setIsAddingStaff] = useState(false);
 	return (
-		<Section compactTop>
-			<AdminNavigation />
+		<Section>
 			<div className="mb-8 space-y-3">
 				<h1 className="font-alfa-slab-one text-4xl text-brand-primary md:text-5xl">
 					Välkommen, {user.username}!
