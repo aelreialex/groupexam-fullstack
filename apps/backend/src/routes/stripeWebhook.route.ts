@@ -59,7 +59,7 @@ router.post(
 		}
 
 		try {
-			await confirmOrder(orderId, session.id, true);
+			await confirmOrder(orderId, session.id);
 			res.sendStatus(200);
 		} catch {
 			console.error(`Stripe-händelse ${event.id} kunde inte behandlas`);

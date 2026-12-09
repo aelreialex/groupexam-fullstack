@@ -1,11 +1,7 @@
-import { type Request, type Response, type NextFunction } from "express";
-import * as ordersService from "../services/orders.service";
-import { type OrderStatus, type PaymentStatus} from "@app/shared"
-import {
-	type Order,
-	type ApiResponse,
-	type CreateOrder,
-} from "@app/shared";
+import { type Request, type Response, type NextFunction } from 'express';
+import * as ordersService from '../services/orders.service';
+import { type OrderStatus, type PaymentStatus } from '@app/shared';
+import { type Order, type ApiResponse, type CreateOrder } from '@app/shared';
 
 export const createOrder = async (
 	req: Request,
@@ -18,25 +14,28 @@ export const createOrder = async (
 
 	return res.json({
 		success: true,
-		message: "Lyckades att skapa order",
+		message: 'Lyckades att skapa order',
 		data: order,
 	});
 };
 
-export const getOrders = async ( req: Request, res: Response,  _next: NextFunction ) => {
-
+export const getOrders = async (
+	req: Request,
+	res: Response,
+	_next: NextFunction,
+) => {
 	const status = req.query.status as OrderStatus;
 
 	const paymentStatus = req.query.paymentStatus as PaymentStatus;
 
-	const orders = await ordersService.getOrders(status, paymentStatus)
+	const orders = await ordersService.getOrders(status, paymentStatus);
 
 	return res.json({
 		success: true,
-		message: "Orderlista hämtad",
-		data: orders
-	})
-}
+		message: 'Orderlista hämtad',
+		data: orders,
+	});
+};
 export const confirmOrder = async (
 	req: Request<{ id: string }>,
 	res: Response<ApiResponse<Order>>,
@@ -48,7 +47,7 @@ export const confirmOrder = async (
 
 	return res.json({
 		success: true,
-		message: "Betalning bekräftad",
+		message: 'Betalning bekräftad',
 		data: order,
 	});
 };
@@ -66,6 +65,24 @@ export const changeOrderStatus = async (
 	return res.json({
 		success: true,
 		message: `Order status på order ${id} har satts till ${orderStatus}`,
+		data: order,
+	});
+};
+
+export const sendOrderConfirmation = async (
+	req: Request<{ id: string }>,
+	res: Response<ApiResponse<Order>>,
+) => {
+	const { sessionId } = req.body;
+
+	const order = await ordersService.sendRequestedOrderConfirmation(
+		req.params.id,
+		sessionId,
+	);
+
+	return res.json({
+		success: true,
+		message: 'Orderbekräftelsen har skickats eller är redan skickad',
 		data: order,
 	});
 };

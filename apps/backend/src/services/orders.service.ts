@@ -446,7 +446,6 @@ export const getOrders = async (
 export const confirmOrder = async (
 	orderId: string,
 	sessionId: string,
-	failOnEmailError = false,
 ): Promise<Order> => {
 	// fetch order and make some basic checks
 	const order = await OrderModel.findById(orderId);
@@ -455,7 +454,6 @@ export const confirmOrder = async (
 		throw createError(404, 'Order kunde inte hittas');
 	}
 	if (order.paymentStatus === 'paid') {
-		await trySendOrderConfirmation(order, failOnEmailError);
 		return formatOrder(order);
 	}
 
@@ -496,7 +494,28 @@ export const confirmOrder = async (
 
 	emitNewOrder(formattedOrder);
 
-	await trySendOrderConfirmation(order, failOnEmailError);
+	return formatOrder(order);
+};
+
+export const sendRequestedOrderConfirmation = async (
+	orderId: string,
+	sessionId: string,
+): Promise<Order> => {
+	const order = await OrderModel.findById(orderId);
+
+	if (!order) {
+		throw createError(404, 'Order kunde inte hittas');
+	}
+
+	if (order.stripeSessionId !== sessionId) {
+		throw createError(403, 'Ogiltig betalningssession för denna order');
+	}
+
+	if (order.paymentStatus !== 'paid') {
+		throw createError(400, 'Ordern är inte betald');
+	}
+
+	await trySendOrderConfirmation(order, true);
 
 	return formatOrder(order);
 };
