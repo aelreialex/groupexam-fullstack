@@ -118,6 +118,10 @@ const orderSchema = new Schema<MongooseOrder>(
 			type: String,
 			required: false,
 		},
+		confirmationEmailSendingUntil: {
+			type: String,
+			required: false,
+		},
 		stripeSessionId: {
 			type: String,
 			required: true,

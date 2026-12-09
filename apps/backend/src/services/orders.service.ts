@@ -537,12 +537,68 @@ async function trySendOrderConfirmation(
 		return;
 	}
 
-	try {
-		await sendOrderConfirmation(formatOrder(order));
+	const now = new Date();
+	const lockUntil = new Date(now.getTime() + 120_000).toISOString();
 
-		order.confirmationEmailSentAt = new Date().toISOString();
-		await order.save();
+	try {
+		const lockedOrder = await OrderModel.findOneAndUpdate(
+			{
+				_id: order._id,
+				paymentStatus: 'paid',
+				confirmationEmailSentAt: { $exists: false },
+				$or: [
+					{ confirmationEmailSendingUntil: { $exists: false } },
+					{ confirmationEmailSendingUntil: { $lte: now.toISOString() } },
+				],
+			},
+			{
+				$set: { confirmationEmailSendingUntil: lockUntil },
+			},
+			{ returnDocument: 'after' },
+		);
+
+		if (!lockedOrder) {
+			const currentOrder = await OrderModel.findById(order._id);
+
+			if (currentOrder?.confirmationEmailSentAt) {
+				order.confirmationEmailSentAt = currentOrder.confirmationEmailSentAt;
+				return;
+			}
+
+			throw new Error('Ett anna utskicksförsök pågår');
+		}
+
+		await sendOrderConfirmation(formatOrder(lockedOrder));
+
+		const sentAt = new Date().toISOString();
+
+		const result = await OrderModel.updateOne(
+			{
+				_id: order._id,
+				confirmationEmailSendingUntil: lockUntil,
+			},
+			{
+				$set: { confirmationEmailSentAt: sentAt },
+				$unset: { confirmationEmailSendingUntil: '' },
+			},
+		);
+
+		if (result.matchedCount !== 1) {
+			throw new Error('Utskicket kunde inte registreras');
+		}
+
+		order.confirmationEmailSentAt = sentAt;
 	} catch (error) {
+		await OrderModel.updateOne(
+			{
+				_id: order._id,
+				confirmationEmailSendingUntil: lockUntil,
+			},
+			{ $unset: { confirmationEmailSendingUntil: '' } },
+		).catch(() => {
+			console.error(`Utskickslåset kunde inte frigöras för ${order._id}`);
+		});
+
 		console.error(
 			`Orderbekräftelsen kunde inte skickas eller registreras för order ${order._id}`,
 		);
