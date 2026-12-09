@@ -446,6 +446,7 @@ export const getOrders = async (
 export const confirmOrder = async (
 	orderId: string,
 	sessionId: string,
+	failOnEmailError = false,
 ): Promise<Order> => {
 	// fetch order and make some basic checks
 	const order = await OrderModel.findById(orderId);
@@ -454,7 +455,7 @@ export const confirmOrder = async (
 		throw createError(404, 'Order kunde inte hittas');
 	}
 	if (order.paymentStatus === 'paid') {
-		await trySendOrderConfirmation(order);
+		await trySendOrderConfirmation(order, failOnEmailError);
 		return formatOrder(order);
 	}
 
@@ -495,7 +496,7 @@ export const confirmOrder = async (
 
 	emitNewOrder(formattedOrder);
 
-	await trySendOrderConfirmation(order);
+	await trySendOrderConfirmation(order, failOnEmailError);
 
 	return formatOrder(order);
 };
@@ -528,7 +529,10 @@ const formatOrder = (order: OrderDocument): Order => {
 	return { ...cleanOrder, _id: _id.toString() } as unknown as Order;
 };
 
-async function trySendOrderConfirmation(order: OrderDocument) {
+async function trySendOrderConfirmation(
+	order: OrderDocument,
+	failOnEmailError = false,
+) {
 	if (order.paymentStatus !== 'paid' || order.confirmationEmailSentAt) {
 		return;
 	}
@@ -538,9 +542,13 @@ async function trySendOrderConfirmation(order: OrderDocument) {
 
 		order.confirmationEmailSentAt = new Date().toISOString();
 		await order.save();
-	} catch {
+	} catch (error) {
 		console.error(
 			`Orderbekräftelsen kunde inte skickas eller registreras för order ${order._id}`,
 		);
+
+		if (failOnEmailError) {
+			throw error;
+		}
 	}
 }
