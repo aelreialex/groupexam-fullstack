@@ -1,22 +1,23 @@
-import { Check, X } from "lucide-react";
-import { Section } from "@app/section";
-import { Pamphlet } from "@app/pamphlet";
-import { useNavigate } from "react-router-dom";
-import { Button } from "@app/button";
-import { useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { OrderSummary } from "./OrderSummary";
-import { usePaymentResult } from "../../core/orders/usePaymentResults";
-import { OrderStatus } from "./OrderStatus";
-import { type OrderStatus as OrderStatusType } from "@app/shared";
-import { createOrderTrackingSocket } from "../../core/socket/socket";
+import { Check, X } from 'lucide-react';
+import { Section } from '@app/section';
+import { Pamphlet } from '@app/pamphlet';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@app/button';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { OrderSummary } from './OrderSummary';
+import { usePaymentResult } from '../../core/orders/usePaymentResults';
+import { OrderStatus } from './OrderStatus';
+import { OrderConfirmationEmail } from './OrderConfirmationEmail';
+import { type OrderStatus as OrderStatusType } from '@app/shared';
+import { createOrderTrackingSocket } from '../../core/socket/socket';
 
 export function PaymentResultPage() {
 	const navigate = useNavigate();
 	const { orderId } = useParams();
 	const [searchParams] = useSearchParams();
-	const sessionId = searchParams.get("session_id");
-	const [orderStatus, setOrderStatus] = useState<OrderStatusType>("pending");
+	const sessionId = searchParams.get('session_id');
+	const [orderStatus, setOrderStatus] = useState<OrderStatusType>('pending');
 
 	const {
 		mutate,
@@ -40,7 +41,7 @@ export function PaymentResultPage() {
 		});
 	}, [orderId, sessionId, mutate]);
 
-	const isSuccess = order?.paymentStatus === "paid";
+	const isSuccess = order?.paymentStatus === 'paid';
 	const StatusIcon = isSuccess ? Check : X;
 
 	// Sätter orderStatus till aktuella värdet från det första api anropet 'pending, preparing, ready'
@@ -60,11 +61,11 @@ export function PaymentResultPage() {
 
 		const socket = createOrderTrackingSocket();
 
-		socket.on("connect", () => {
-			socket.emit("order:track", orderId);
+		socket.on('connect', () => {
+			socket.emit('order:track', orderId);
 		});
 
-		socket.on("order:status", (update) => {
+		socket.on('order:status', (update) => {
 			setOrderStatus(update.status);
 		});
 
@@ -79,32 +80,25 @@ export function PaymentResultPage() {
 
 	return (
 		<Section>
-			<div className="flex min-h-[65vh] items-center justify-center py-6">
-				<div className="relative w-full max-w-lg">
+			<div className='flex min-h-[65vh] items-center justify-center py-6'>
+				<div className='relative w-full max-w-lg'>
 					<div
 						className={`absolute left-1/2 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-border-strong shadow-[3px_3px_0_var(--color-border-strong)]
 						${
 							isSuccess && !hasError
-								? "bg-interactive-primary text-text-primary"
-								: "bg-bg-surface text-brand-primary"
-						}`}
-					>
-						<StatusIcon
-							size={26}
-							strokeWidth={3}
-							aria-hidden="true"
-						/>
+								? 'bg-interactive-primary text-text-primary'
+								: 'bg-bg-surface text-brand-primary'
+						}`}>
+						<StatusIcon size={26} strokeWidth={3} aria-hidden='true' />
 					</div>
 
-					<Pamphlet variant="result">
-						<div className="space-y-4 pt-2 text-center">
-							<div className="space-y-2 font-alfa-slab-one text-brand-primary">
-								<p className="text-xs uppercase tracking-wider">
-									{isSuccess
-										? "Beställningen är klar"
-										: "Ingen fara"}
+					<Pamphlet variant='result'>
+						<div className='space-y-4 pt-2 text-center'>
+							<div className='space-y-2 font-alfa-slab-one text-brand-primary'>
+								<p className='text-xs uppercase tracking-wider'>
+									{isSuccess ? 'Beställningen är klar' : 'Ingen fara'}
 								</p>
-								<h1 className="text-3xl leading-tight sm:text-4xl">
+								<h1 className='text-3xl leading-tight sm:text-4xl'>
 									{isSuccess && !hasError ? (
 										<>
 											Tack för din
@@ -121,20 +115,20 @@ export function PaymentResultPage() {
 								</h1>
 							</div>
 
-							<p className="text-sm">
+							<p className='text-sm'>
 								{isSuccess && !hasError
-									? "Betalningen har genomförts och din beställning är bekräftad."
-									: "Beställningen har inte slutförts och du har inte blivit debiterad."}
+									? 'Betalningen har genomförts och din beställning är bekräftad.'
+									: 'Beställningen har inte slutförts och du har inte blivit debiterad.'}
 							</p>
 
 							{isSuccess && !hasError ? (
 								<>
-									<div className="border-y border-dashed border-border-subtle py-4">
-										<p className="text-xs font-bold uppercase tracking-wider">
+									<div className='border-y border-dashed border-border-subtle py-4'>
+										<p className='text-xs font-bold uppercase tracking-wider'>
 											Ordernummer
 										</p>
 
-										<p className="font-alfa-slab-one text-2xl text-brand-primary">
+										<p className='font-alfa-slab-one text-2xl text-brand-primary'>
 											#{order.orderNumber}
 										</p>
 									</div>
@@ -143,39 +137,37 @@ export function PaymentResultPage() {
 
 									<OrderSummary order={order} />
 
-									<p className="font-kalam text-sm">
-										Vi har tagit emot beställningen och
-										börjar grilla.
+									{sessionId && (
+										<OrderConfirmationEmail
+											order={order}
+											sessionId={sessionId}
+										/>
+									)}
+									<p className='font-kalam text-sm'>
+										Vi har tagit emot beställningen och börjar grilla.
 									</p>
-									<Button onClick={() => navigate("/")}>
-										Till startsidan
-									</Button>
+									<Button onClick={() => navigate('/')}>Till startsidan</Button>
 								</>
 							) : (
 								<>
-									<div className="space-y-2 border-y border-dashed border-border-subtle py-4">
-										<h2 className="font-alfa-slab-one text-sm text-brand-primary">
+									<div className='space-y-2 border-y border-dashed border-border-subtle py-4'>
+										<h2 className='font-alfa-slab-one text-sm text-brand-primary'>
 											Din beställning väntar kvar.
 										</h2>
-										<p className="text-sm">
-											Du kan gå tillbaka till checkout och
-											återuppta betalningen när du vill.
+										<p className='text-sm'>
+											Du kan gå tillbaka till checkout och återuppta betalningen
+											när du vill.
 										</p>
 									</div>
 
-									<div className="flex flex-wrap justify-center gap-3">
-										<Button
-											onClick={() =>
-												navigate("/checkout")
-											}
-										>
+									<div className='flex flex-wrap justify-center gap-3'>
+										<Button onClick={() => navigate('/checkout')}>
 											Tillbaka till checkout
 										</Button>
 
 										<Button
-											variant="secondary"
-											onClick={() => navigate("/menu")}
-										>
+											variant='secondary'
+											onClick={() => navigate('/menu')}>
 											Tillbaka till menyn
 										</Button>
 									</div>
