@@ -407,10 +407,16 @@ export const getNextOrderNumber = async (): Promise<number> => {
 export const getOrders = async (
 	status?: OrderStatus,
 	paymentStatus?: PaymentStatus,
+	startDate?: string,
+	endDate?: string,
 ): Promise<{ success: boolean; orderslist: unknown[] }> => {
 	const filter: {
 		status?: { $in: OrderStatus[] };
 		paymentStatus?: { $in: PaymentStatus[] };
+		createdAt?: {
+			$gte?: Date;
+			$lt?: Date;
+		};
 	} = {};
 
 	if (status) {
@@ -432,6 +438,23 @@ export const getOrders = async (
 
 		if (paymentList.length > 0) {
 			filter.paymentStatus = { $in: paymentList };
+		}
+	}
+
+	// $gte = från och med ett visst datum.
+	// $lt = fram till, men inte inklusive, ett visst datum.
+	if (startDate || endDate) {
+		filter.createdAt = {};
+
+		if (startDate) {
+			filter.createdAt.$gte = new Date(startDate);
+		}
+
+		if (endDate) {
+			const end = new Date(endDate);
+			end.setDate(end.getDate() + 1);
+
+			filter.createdAt.$lt = end;
 		}
 	}
 

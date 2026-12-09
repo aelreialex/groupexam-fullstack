@@ -11,6 +11,8 @@ const router = Router();
 
 router.get("/", menuController.getMenu);
 
+router.get("/ingredients", requireAdmin, menuController.getIngredients);
+
 router.post(
   "/products",
   zodValidate(createAdminProductSchema),

@@ -28,7 +28,15 @@ export const getOrders = async (
 
 	const paymentStatus = req.query.paymentStatus as PaymentStatus;
 
-	const orders = await ordersService.getOrders(status, paymentStatus);
+	const startDate = req.query.startDate as string;
+	const endDate = req.query.endDate as string;
+
+	const orders = await ordersService.getOrders(
+		status,
+		paymentStatus,
+		startDate,
+		endDate,
+	);
 
 	return res.json({
 		success: true,
