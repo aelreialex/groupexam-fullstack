@@ -140,7 +140,7 @@ export function MenuManagementPage() {
                         className={`cursor-pointer inline-flex text-sm items-center justify-center gap-2 px-2 py-2 ${
                             activeMenu === "Menu"
                                 ? "text-brand-primary font-bold border-b-3 pb-2"
-                                : "text-text-secondary font-medium hover:text-text-primary transition-transform duration-155"
+                                : "text-text-primary font-medium hover:text-text-secondary transition-transform duration-155"
                         }`}
                     >
                         <UtensilsCrossed className="h-4 w-4 shrink-0 max-[550px]:hidden" />
@@ -163,7 +163,7 @@ export function MenuManagementPage() {
                         className={`cursor-pointer inline-flex text-sm items-center justify-center gap-2 px-2 py-2 ${
                             activeMenu === "Lunch"
                                 ? "text-brand-primary font-bold border-b-3 pb-2"
-                                : "text-text-secondary font-medium hover:text-text-primary transition-transform duration-55"
+                                : "text-text-primary font-medium hover:text-text-secondary transition-transform duration-55"
                         }`}
                     >
                         <Coffee className="h-4 w-4 shrink-0 max-[550px]:hidden" />
@@ -186,7 +186,7 @@ export function MenuManagementPage() {
                         className={`cursor-pointer inline-flex text-sm items-center justify-center gap-2 px-2 py-2 ${
                             activeMenu === "Inactive menu"
                                 ? "text-brand-primary font-bold border-b-3 pb-2"
-                                : "text-text-secondary font-medium hover:text-text-primary transition-transform duration-55"
+                                : "text-text-primary font-medium hover:text-text-secondary transition-transform duration-55"
                         }`}
                     >
                         <CirclePause className="h-4 w-4 shrink-0 max-[550px]:hidden" />
@@ -203,7 +203,7 @@ export function MenuManagementPage() {
                     </button>
                 </li>
             </ul>
-            <p className="mb-8 text-sm text-text-secondary">
+            <p className="mb-8 text-sm text-text-primary">
                 {filteredItems.length} rätter
             </p>
             {error && (
@@ -248,7 +248,7 @@ export function MenuManagementPage() {
                         />
                     ))
                 ) : (
-                    <p className="flex justify-center text-text-secondary p-5">
+                    <p className="flex justify-center text-text-primary p-5">
                         Finns inget under - {activeMenu}
                     </p>
                 )}
