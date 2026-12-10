@@ -33,12 +33,8 @@ export function ProductManagementCard({
                         className="h-20 w-24 shrink-0 rounded-md object-cover shadow-xs border border-border-dark-section-alternate"
                     />
                     <div className="flex min-w-0 flex-col items-baseline justify-center gap-1">
-                        <h2 className="break-words  font-alfa-slab-one text-lg">
-                            {name}
-                        </h2>
-                        <p className="break-words text-xs leading-relaxed">
-                            {description}
-                        </p>
+                        <h2 className="font-alfa-slab-one text-lg">{name}</h2>
+                        <p className="text-xs leading-relaxed">{description}</p>
                     </div>
                 </div>
 
