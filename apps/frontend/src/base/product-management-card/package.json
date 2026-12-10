@@ -1,0 +1,6 @@
+{
+    "name": "@app/product-management-card",
+    "private": true,
+    "type": "module",
+    "exports": "./index.ts"
+}
