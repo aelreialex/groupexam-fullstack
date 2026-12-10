@@ -92,7 +92,7 @@ body {
     --color-bg-page: #eee0c4;
     --color-bg-surface: #f7edd8;
     --color-bg-surface-muted: #f4e9d1;
-    --color-bg-section-alternate: #dfca9f;
+    --color-bg-section-alternate: #e3d0ab;
     --color-bg-staff-workspace: #e4d4b6;
     --color-bg-staff-header: #f1e4ca;
     --color-bg-footer: #593522;
@@ -132,5 +132,5 @@ body {
   ======================================== */
     --color-status-new-order: #b8493f;
     --color-status-preparing: #e9b82f;
-    --color-status-ready: #84916a;
+    --color-status-ready: #4c652a;
 }
