@@ -1,74 +1,77 @@
-import { Section } from '@app/section';
-import { Pamphlet } from '@app/pamphlet';
-import { Button } from '@app/button';
-import { AddStaffForm } from './AddStaffForm';
-import { useState } from 'react';
-import { useLoaderData } from 'react-router-dom';
-import { authenticatedUserSchema } from '@app/shared';
-import { IngredientStock } from './IngredientStock';
-import { AdminNavigation } from './AdminNavigation';
-import { AdminOverview } from './AdminOverview';
-import { StaffPreview } from './StaffPreview';
+import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import type { AuthenticatedUser } from "@app/shared";
+import { Button } from "@app/button";
+import { Section } from "@app/section";
+import { SectionTitle } from "@app/section-title";
+import { AddStaffForm } from "./AddStaffForm";
+import { AdminOverview } from "./AdminOverview";
+import { AdminPanel } from "./AdminPanel";
+import { IngredientStock } from "./IngredientStock";
+import { MenuSummary } from "./MenuSummary";
+import { StaffList } from "./StaffList";
 
 export function AdminPage() {
-	const user = authenticatedUserSchema.parse(useLoaderData());
+	// gets the logged in admin passed down from ProtectedStaffLayout -> RequireAdmin via outlet context
+	const user = useOutletContext<AuthenticatedUser>();
 	const [isAddingStaff, setIsAddingStaff] = useState(false);
-	return (
-		<Section compactTop>
-			<AdminNavigation />
-			<div className='mb-8 space-y-3'>
-				<h1 className='font-alfa-slab-one text-4xl text-brand-primary md:text-5xl'>
-					Välkommen, {user.username}!
-				</h1>
 
-				<p className='text-text-secondary'>Här håller du koll på korvmojen.</p>
+	return (
+		<Section>
+			{/* page heading, uses SectionTitle so it matches StaffOrdersPage */}
+			<div className="mb-8 space-y-2">
+				<SectionTitle as="h1" eyebrow="Administration · Översikt">
+					Välkommen, {user.username}!
+				</SectionTitle>
+
+				<p className="text-text-secondary">
+					Här håller du koll på korvmojen.
+				</p>
 			</div>
 
+			{/* top row with the 3 stat cards (sales, paid orders, out of stock) */}
 			<AdminOverview />
 
-			<div className='grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-				<Pamphlet
-					title='Personal'
-					variant='order'
+			{/* main dashboard grid: wider staff panel on the left, stock + menu stacked on the right */}
+			<div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+				<AdminPanel
+					title="Personal"
 					headerAside={
 						<Button
-							onClick={() => setIsAddingStaff((isOpen) => !isOpen)}
+							variant={isAddingStaff ? "secondary" : "primary"}
+							onClick={() => setIsAddingStaff((open) => !open)}
 							aria-expanded={isAddingStaff}
-							aria-controls='add-staff-form'>
-							{isAddingStaff ? 'Avbryt' : '+ Lägg till personal'}
+							aria-controls="add-staff-form"
+						>
+							{isAddingStaff ? "Avbryt" : "+ Lägg till personal"}
 						</Button>
-					}>
+					}
+				>
+					{/* collapsible create-user form, closes itself automatically when a new account is created */}
 					{isAddingStaff && (
 						<div
-							id='add-staff-form'
-							className='mb-6 border-b border-border-subtle pb-6'>
-							<h2 className='text-lg fontbold'>Skapa personalkonto</h2>
-							<p className='mt-2 text-sm text-text-secondary'>
+							id="add-staff-form"
+							className="mb-6 rounded-md border border-border-subtle bg-bg-surface-muted p-4"
+						>
+							<h3 className="text-base font-bold">
+								Skapa personalkonto
+							</h3>
+							<p className="mt-1 text-sm text-text-secondary">
 								Ge en ny medarbetare en egen inloggning.
 							</p>
-							<AddStaffForm />
+							<AddStaffForm
+								onSuccess={() => setIsAddingStaff(false)}
+							/>
 						</div>
 					)}
 
-					<StaffPreview />
-				</Pamphlet>
-				<div className='space-y-6'>
-					<Pamphlet title='Lager'>
-						<IngredientStock />
-					</Pamphlet>
+					<StaffList />
+				</AdminPanel>
 
-					<Pamphlet title='Meny & dagens lunch'>
-						<div className='space-y-3'>
-							<p className='text-xs font-bold uppercase tracking-wide text-brand-primary'>
-								Planerad funktion
-							</p>
-
-							<p className='text-sm text-text-secondary'>
-								Hantera produkter, bilder, ordning och vilka rätter som visas
-								som dagens lunch.
-							</p>
-						</div>
-					</Pamphlet>
+				{/* right column */}
+				<div className="space-y-6">
+					<IngredientStock />
+					<MenuSummary />
 				</div>
 			</div>
 		</Section>

@@ -1,6 +1,6 @@
 import {
 	createUserSchema,
-	type User,
+	type CreateUser,
 	authenticatedUserSchema,
 	type AuthenticatedUser,
 } from '@app/shared';
@@ -27,7 +27,7 @@ export async function login(credentials: LoginCredentials): Promise<void> {
 	}
 }
 
-export async function registerUser(user: User): Promise<void> {
+export async function registerUser(user: CreateUser): Promise<void> {
 	const body = createUserSchema.parse(user);
 
 	const response = await fetch(`${API_URL}/api/auth/register`, {
