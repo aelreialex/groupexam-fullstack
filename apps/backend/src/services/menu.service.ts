@@ -26,6 +26,12 @@ export const getMenu = async (): Promise<Menu> => {
     };
 };
 
+export const getAllIngredients = async (): Promise<Ingredient[]> => {
+  const result = await IngredientModel.find({}).lean<Ingredient[]>();
+
+  return result;
+};
+
 export const getIngredients = async (): Promise<Ingredient[]> => {
     const result = await IngredientModel.find({
         isCustomizable: true,

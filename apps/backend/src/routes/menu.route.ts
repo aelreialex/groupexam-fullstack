@@ -13,6 +13,8 @@ router.get("/", menuController.getMenu);
 
 router.get("/products", requireAdmin, menuController.getAllProductsForAdmin);
 
+router.get("/ingredients", requireAdmin, menuController.getIngredients);
+
 router.post(
     "/products",
     zodValidate(createAdminProductSchema),
