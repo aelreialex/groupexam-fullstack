@@ -1,4 +1,4 @@
-import type { ApiResponse, Menu } from "@app/shared";
+import type { ApiResponse, Ingredient, Menu } from "@app/shared";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -64,4 +64,19 @@ export async function updateProductStatus(
     }
 
     return res.json();
+}
+
+// admin only endpoint that grabs every ingredient in the db, even ones not attached to a menu product right now
+export async function getAllIngredients(): Promise<Ingredient[]> {
+	const response = await fetch(`${API_URL}/api/menu/ingredients`, {
+		credentials: "include",
+	});
+
+	const result: ApiResponse<Ingredient[]> = await response.json();
+
+	if (!response.ok || !result.success || !result.data) {
+		throw new Error(result.message ?? "Kunde inte hämta ingredienser.");
+	}
+
+	return result.data;
 }

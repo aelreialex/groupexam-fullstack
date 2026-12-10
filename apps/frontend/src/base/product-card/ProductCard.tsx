@@ -1,9 +1,10 @@
-import type { Product } from '@app/shared';
-import { Button } from '@app/button';
-import { useId, useState } from 'react';
-import { useProductSelection } from '../../core/menu/useProductSelection';
-import { ProductOptions } from './ProductOptions';
-import { ProductAllergens } from './ProductAllergens';
+import type { Product } from "@app/shared";
+import { Button } from "@app/button";
+import { useId, useState } from "react";
+import { useProductSelection } from "../../core/menu/useProductSelection";
+import { ProductOptions } from "./ProductOptions";
+import { ProductAllergens } from "./ProductAllergens";
+import { optimizeImage } from "@app/shared";
 type ProductCardProps = {
 	product: Product;
 	imageSrc: string;
@@ -30,7 +31,7 @@ export function ProductCard({ product, imageSrc, imageAlt }: ProductCardProps) {
 
 	return (
 		<article
-			className='
+			className="
 			flex h-full flex-col
 			overflow-hidden
 			rounded-sm
@@ -40,62 +41,72 @@ export function ProductCard({ product, imageSrc, imageAlt }: ProductCardProps) {
 			font-archivo
 			text-text-primary
 			shadow-sm
-			'>
+			"
+		>
 			<img
-				src={imageSrc}
+				src={optimizeImage(imageSrc, 800)}
 				alt={imageAlt}
-				className='
+				className="
 			aspect-4/3
 			w-full
 			object-cover
-			'
+			"
 			/>
-			<div className='flex flex-1 flex-col gap-3 p-4'>
+			<div className="flex flex-1 flex-col gap-3 p-4">
 				<div
-					className='
+					className="
 				flex
 				items-baseline 
 				justify-between
-				gap-4'>
+				gap-4"
+				>
 					<h2
-						className='
+						className="
 					min-w-0
 					font-alfa-slab-one
-					text-lg'>
+					text-lg"
+					>
 						{name}
 					</h2>
 					<p
-						className='
+						className="
 					shrink-0
 					text-sm
 					font-bold
-					text-brand-primary'>
+					text-brand-primary"
+					>
 						{price} kr
 					</p>
 				</div>
 				<p
-					className='
+					className="
 				text-sm
-				leading-relaxed'>
+				leading-relaxed"
+				>
 					{description}
 				</p>
 				{nisseQuote && (
-					<p className='font-kalam text-sm'>Nisse: "{nisseQuote}"</p>
+					<p className="font-kalam text-sm">Nisse: "{nisseQuote}"</p>
 				)}
-				<div className='mt-auto space-y-3'>
+				<div className="mt-auto space-y-3">
 					<ProductAllergens allergens={allergens} />
 					<ProductOptions
 						product={product}
 						isExpanded={isExpanded}
 						extrasId={extrasId}
-						onToggleExpanded={() => setIsExpanded((current) => !current)}
+						onToggleExpanded={() =>
+							setIsExpanded((current) => !current)
+						}
 						selectedExtraIds={selectedExtraIds}
 						selectedCondimentIds={selectedCondimentIds}
 						toggleExtra={toggleExtra}
 						toggleCondiment={toggleCondiment}
 					/>
 
-					<Button onClick={handleAddToCart} disabled={!product.inStock}>
+					<Button
+						onClick={handleAddToCart}
+						disabled={!product.inStock}
+					>
 						Lägg till
 					</Button>
 				</div>
