@@ -15,7 +15,7 @@ export async function createOrder(body: CreateOrder): Promise<Order> {
 	const response = await fetch(`${API_URL}/api/orders`, {
 		method: "POST",
 		headers: {
-			"content-Type": "application/json",
+			"Content-Type": "application/json",
 		},
 		body: JSON.stringify(validatedBody),
 	});
@@ -38,7 +38,7 @@ export async function confirmOrder(
 	const response = await fetch(`${API_URL}/api/orders/${orderId}/confirm`, {
 		method: "PATCH",
 		headers: {
-			"content-Type": "application/json",
+			"Content-Type": "application/json",
 		},
 		body: JSON.stringify(validatedBody),
 	});
@@ -47,6 +47,34 @@ export async function confirmOrder(
 
 	if (!response.ok || !result.success || !result.data) {
 		throw new Error(result.message ?? "Kunde inte bekräfta beställningen");
+	}
+
+	return result.data;
+}
+
+export async function requestOrderConfirmationEmail(
+	orderId: string,
+	body: ConfirmOrder,
+): Promise<Order> {
+	const validatedBody = confirmOrderSchema.parse(body);
+
+	const response = await fetch(
+		`${API_URL}/api/orders/${orderId}/confirmation-email`,
+		{
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(validatedBody),
+		},
+	);
+
+	const result: ApiResponse<Order> = await response.json();
+
+	if (!response.ok || !result.success || !result.data) {
+		throw new Error(
+			result.message ?? "Kunde inte skicka orderbekräftelsen",
+		);
 	}
 
 	return result.data;

@@ -12,6 +12,7 @@ import ordersRouter from './routes/orders.route';
 import userRouter from './routes/user.route';
 import { initSocket } from './socket';
 import { getActiveUserFromToken } from './services/auth.service';
+import stripeWebhookRouter from './routes/stripeWebhook.route';
 
 // config
 const test = process.env.CONNECTION_STRING;
@@ -55,6 +56,8 @@ const corsOptions: CorsOptions = {
 initSocket(httpServer, corsOptions, getActiveUserFromToken);
 
 // middlewares
+app.use('/api/stripe/webhook', stripeWebhookRouter);
+
 app.use(cookieParser());
 app.use(express.json());
 app.use(cors(corsOptions));

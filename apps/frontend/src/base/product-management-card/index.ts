@@ -1,0 +1,1 @@
+export { ProductManagementCard } from './ProductManagementCard';
