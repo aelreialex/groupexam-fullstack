@@ -452,7 +452,7 @@ export const getOrders = async (
 
         for (const currentStatus of statusList) {
             if (!ORDER_STATUSES.includes(currentStatus as OrderStatus)) {
-                throw new Error(`Ogiltig orderstatus: ${currentStatus}`);
+                throw createError(400, `Ogiltig orderstatus: ${currentStatus}`);
             }
         }
 
@@ -473,7 +473,10 @@ export const getOrders = async (
                     currentPaymentStatus as PaymentStatus,
                 )
             ) {
-                throw new Error(`Ogiltig betalstatus: ${currentPaymentStatus}`);
+                throw createError(
+                    400,
+                    `Ogiltig betalstatus: ${currentPaymentStatus}`,
+                );
             }
         }
 
