@@ -51,7 +51,7 @@ Använd den publicerade webbappen för att testa funktionerna. Ingen lokal insta
 3. Testa följande funktioner:
    - Översikt:
    Här kan man lägga till personal och hantera personal. Ni får testa att inaktivera och byta behörighet som ni vill. 
-   DEN ENDA NU INTE FÅR RÖRA ÄR NISSE!!!!
+   DEN ENDA NI INTE FÅR RÖRA ÄR NISSE!!!!
    - Meny & lunch:
    Här kan du justera menyn som du vill. Men det kan vara max 3st på lunch.
 
