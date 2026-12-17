@@ -10,8 +10,9 @@
 	"scripts": {
 		"dev": "concurrently -n API,WEB -c blue,green \"npm run dev -w @app/backend\" \"npm run dev -w @app/frontend\"",
 		"typecheck": "npm run typecheck --workspaces --if-present",
-		"seedIngredients": "tsx apps/backend/src/scripts/ingredientSeedingScript.ts",
-		"seedProducts": "tsx apps/backend/src/scripts/productSeedingScript.ts"
+		"seedIngredients": "npm run seedIngredients -w @app/backend",
+		"seedProducts": "npm run seedProducts -w @app/backend",
+		"seedUsers": "npm run seedUsers -w @app/backend"
 	},
 	"devDependencies": {
 		"concurrently": "^10.0.7",

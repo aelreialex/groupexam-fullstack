@@ -6,7 +6,6 @@ import { hashPassword } from "../utils/bcrypt.utils";
 
 dotenv.config();
 
-
 // const testUsers: Omit<User, "_id">[] = [
 //       {
 //         userName: "admin_anna",
@@ -61,41 +60,42 @@ dotenv.config();
 // seedUsers();
 
 const seedUsers = async () => {
-    const connectionString = process.env.CONNECTION_STRING;
+	const connectionString = process.env.CONNECTION_STRING;
 
 	if (!connectionString) {
 		throw new Error("CONNECTION_STRING saknas i .env");
 	}
 
-    try {
-        // 1. Anslut till MongoDB (hämtar från din .env-fil)
-        await mongoose.connect(connectionString);
+	try {
+		// 1. Anslut till MongoDB (hämtar från din .env-fil)
+		await mongoose.connect(connectionString);
 		console.log("Ansluten till MongoDB...");
 
-        // 2. Rensa bort gamla testanvändare (valfritt, bra om man kör om scriptet)
-        await UserModel.deleteMany({});
+		// 2. Rensa bort gamla testanvändare (valfritt, bra om man kör om scriptet)
+		await UserModel.deleteMany({});
 
-        // 3. Skapa ett hashade lösenord med din funktion
-        const securePassword = await hashPassword('admin123');
+		// 3. Skapa ett hashade lösenord med din funktion
+		const securePassword = await hashPassword("admin123");
 
-        // 4. Skapa en ny användare med din modell
-        const adminUser = new UserModel({
-            userName: 'admin',
-            passwordHashed: securePassword,
-            role: 'admin'
-        });
+		// 4. Skapa en ny användare med din modell
+		const adminUser = new UserModel({
+			username: "admin",
+			password: securePassword,
+			role: "admin",
+			isActive: true,
+		});
 
-        // 5. Spara till databasen
-        await adminUser.save();
-        console.log('Admin-användare skapad framgångsrikt!');
-
-        // Stäng anslutningen när vi är klara
-        await mongoose.connection.close();
-        process.exit(0);
-    } catch (error) {
-        console.error('Fel vid seeding:', error);
-        process.exit(1);
-    }
+		// 5. Spara till databasen
+		await adminUser.save();
+		console.log("Admin-användare skapad framgångsrikt!");
+	} catch (error) {
+		console.error("Fel vid seeding:", error);
+		process.exitCode = 1;
+	} finally {
+		// Stäng anslutningen när vi är klara
+		await mongoose.disconnect();
+		console.log("Frånkopplad från MongoDB.");
+	}
 };
 
 seedUsers();
