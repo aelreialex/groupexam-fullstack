@@ -8,7 +8,7 @@ A fullstack take-away web application built with TypeScript for **Nisses Korvmoj
 | ----------------------------- | --------------------------------------------------------------------------------------- |
 | Live Frontend (Vercel)        | `https://nisses-korvmoj.vercel.app/`                                                    |
 | Deployed Backend API (Render) | `https://groupexam-fullstack.onrender.com`                                              |
-| GitHub Repository             | `<add-github-repo-url>`                                                                 |
+| Sprint Documentation          | [sprintDocs.md](./sprintDocs.md)                                                        |
 | Figma Design                  | `https://www.figma.com/design/ClJJ7UJfh6aZhiZqi3hah6/Nisses-Korvmoj?node-id=0-1&m=draw` |
 
 ---
